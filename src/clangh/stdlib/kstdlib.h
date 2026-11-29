@@ -49,6 +49,9 @@ void* krealloc(void* ptr, size_t size) __attribute__((alloc_size(2)));
 void kmem_zero(address8 start, address8 end);
 void kclear_vga_buffer();
 size_t kmemcpy(address8 dest, address8 src, size_t n);
+
+void *kmalloc_s(size_t)	__attribute__((malloc));					// EXCEPTION VERSION
+void *krealloc_s(void *, size_t) __attribute__((alloc_size(2)));	// EXCEPTIOM VERSION
 // =====================================================================================================================
 // OUTPUT
 // =====================================================================================================================
@@ -98,10 +101,24 @@ typedef enum : int {
 	STD_BAD_FORMAT = (1 << 8),			// 256
 	STD_BAD_STRING,
 	STD_INTEGER_OVERFLOW,
+	STD_OUT_OF_MEMORY,
 
 	_STD_END = (1 << 9) - 1,			// NOLINT
 
-	
+	STR_FAILED_INIT,
+	STR_INVALID_REFERENCE,
+	STR_INVALID_STRING,
+	STR_INVALID_INDEX,
+
+	_STR_END = _STD_END + 128,
+
+	VEC_INVALID_REFERENCE,
+	VEC_INVALID_INDEX,
+	VEC_EMPTY,
+	VEC_NOT_FOUND,
+	VEC_ALLOCATION_FAILED,
+	VEC_CAPACITY_OVERFLOW,
+	VEC_INVALID_COMPARATOR,
 
 	_START_APPLICATION_CODES = INT_MIN,		// NOLINT
 	_END_APPLICATION_CODES = -1,			// NOLINT

@@ -6,6 +6,8 @@
 #include <exceptions.h>
 #include <klimits.h>
 
+#include <string.h>
+
 typedef struct {
 	address8 ptr;
 	address8 next_ptr;
@@ -203,6 +205,14 @@ NO_THROW void* kmalloc(size_t size)
 	return NULL;
 }
 
+void *kmalloc_s(size_t size)
+{
+	void *ptr = kmalloc(size);
+	if (!ptr) THROW(STD_OUT_OF_MEMORY);
+	return ptr;
+}
+
+
 __attribute__ ((noinline)) NO_THROW
 void kfree(void *p)
 {
@@ -215,6 +225,16 @@ NO_THROW
 void* krealloc(void *src, size_t size)
 {
 	void *new = kmalloc(size);
+	if (!new) return NULL;
+	kmemcpy(new, src, min((int)size, (int)((heap_mem_header_t*)(src - sizeof(heap_mem_header_t)))->size));
+	kfree(src);
+	return new;
+}
+
+void *krealloc_s(void *src, size_t size)
+{
+	void *new = kmalloc(size);
+	if (!new) THROW(STD_OUT_OF_MEMORY);
 	kmemcpy(new, src, min((int)size, (int)((heap_mem_header_t*)(src - sizeof(heap_mem_header_t)))->size));
 	kfree(src);
 	return new;
@@ -254,6 +274,16 @@ int kprintf(char *format, ...)
 	while (*format) {
 		if (*format == '%') {
 			switch (*++format) {
+				case 'S': {
+					// string_t
+					string_t *s = va_arg(args, string_t*);
+
+					for (size_t i = 0, n = str_size(s); i < n; i++) {
+						kputc(str_at(s, i));
+					}
+					
+					break;
+				}
 				case '%':
 					kputc('%');
 					break;
@@ -278,6 +308,8 @@ int kprintf(char *format, ...)
 				case 'i':		// intentional
 				case 'd': {
 					char* temp_si = kmalloc(12);						// NOLINT
+					if (!temp_si) goto stop_mem_err;
+
 					itoa(va_arg(args, int), temp_si);
 					kprint(temp_si);
 					kfree(temp_si);
@@ -286,6 +318,8 @@ int kprintf(char *format, ...)
 				}
 				case 'u': {
 					char *temp_su = kmalloc(11);						// NOLINT
+					if (!temp_su) goto stop_mem_err;
+
 					uitoa(va_arg(args, unsigned int), temp_su);
 					kprint(temp_su);
 					kfree(temp_su);
@@ -295,6 +329,8 @@ int kprintf(char *format, ...)
 				case 'p':				// intentional
 				case 'x': {
 					char *temp_sx = kmalloc(11);						// NOLINT
+					if (!temp_sx) goto stop_mem_err;
+
 					xtoa(va_arg(args, unsigned int), temp_sx);
 					kprint(temp_sx);
 					kfree(temp_sx);
@@ -306,6 +342,8 @@ int kprintf(char *format, ...)
 						case 'u': {
 							// NOLINT - placeholder temporarily
 							char *temp_slu = kmalloc(21);				// NOLINT
+							if (!temp_slu) goto stop_mem_err;
+
 							lutoa(va_arg(args, uint64_t), temp_slu);
 							kprint(temp_slu);
 							kfree(temp_slu);
@@ -315,6 +353,8 @@ int kprintf(char *format, ...)
 					case 'd':
 					case 'i': {
 							char *temp_sli = kmalloc(21);				// NOLINT
+							if (!temp_sli) goto stop_mem_err;
+
 							litoa(va_arg(args, int64_t), temp_sli);
 							kprint(temp_sli);
 							kfree(temp_sli);
@@ -323,6 +363,8 @@ int kprintf(char *format, ...)
 						}
 						case 'x': {
 							char *temp_slx = kmalloc(21);				// NOLINT
+							if (!temp_slx) goto stop_mem_err;
+
 							litoa(va_arg(args, int64_t), temp_slx);
 							kprint(temp_slx);
 							kfree(temp_slx);
@@ -330,14 +372,18 @@ int kprintf(char *format, ...)
 							break;
 						}
 						default:
-							va_end(args);
-							return -1;
+							goto stop;
 					}
 					break;
 				case 'f':
 				default:
+					stop:
 					va_end(args);
 					THROW(STD_BAD_FORMAT);
+
+					stop_mem_err:
+					va_end(args);
+					THROW(STD_OUT_OF_MEMORY);
 			}
 		} else {
 			kputc(*format);

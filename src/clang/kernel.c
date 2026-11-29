@@ -8,6 +8,7 @@
 #include <vector.h>
 #include <keyboard.h>
 
+#include <string.h>
 #include "exceptions.h"
 
 extern VGA_t vga_args;
@@ -95,6 +96,17 @@ void kmain()
 	//
 	// VecInt_free(&v);
 
+
+	// TRY {
+	// 	string_t s = str_init();
+	// 	kprintf("%p", s.data);
+	// 	str_append_cs(&s, "Hello world!");
+	// 	kprintf("\n%S\n", &s);
+	// 	str_destroy(&s);
+	// } CATCH(e) {
+	// 	kprintf("e: %d\n", e);
+	// } END_TRY
+
 	// ========== SHELL ==========
 	// start shell
 	program_t programs[] = {
@@ -107,7 +119,7 @@ void kmain()
 	TRY {
 		shell(programs, program_names, SIZE(programs));
 	} CATCH(e) {
-		kprintf("Exception happened in SHELL or in running program, with exception %d\n", e);
+		kprintf("Uncaught exception happened in SHELL or in running program, with exception %d\n", e);
 		kprintf("Unexpected state, waiting 5 seconds and panicing...");
 
 		uint64_t time = millis();

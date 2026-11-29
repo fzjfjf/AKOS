@@ -7,7 +7,7 @@
 extern void kpanic();
 
 typedef char* CPTR;
-DEFINE_VECTOR(CPTR, StrVec)
+DEFINE_VECTOR(CPTR, StrVec);
 
 void dispatcher(char *command, int index, char *help_message[],				// for built in commands
 				program_t programs[], char *names[], size_t count)			// for programs passed from kernel
@@ -60,12 +60,14 @@ void dispatcher(char *command, int index, char *help_message[],				// for built 
 				while (*p) {									// while we have not reached end
 					while (*p == ' ') *p++ = '\0';				// skip spaces and repalce them with NULL
 					if (*p == '\0') break;						// if we reached end
-					if (!StrVec_push(&argv, p)) 				/* push the pointer */
-						goto error;
+					TRY { StrVec_push(&argv, p); } CATCH(e) { goto error; } END_TRY /* push the pointer */
+					// if (!StrVec_push(&argv, p))
+					// 	goto error;
 					while (*p && *p != ' ') p++;				// skip word (token)
 				}
 
-				if (!StrVec_push(&argv, NULL)) goto error;				// stavljamo NULL na kraj
+				TRY { StrVec_push(&argv, NULL); } CATCH(e) { goto error; } END_TRY
+				// if (!StrVec_push(&argv, NULL)) goto error;				// stavljamo NULL na kraj
 
 				TRY {
 					programs[i]((int)argv.size - 1, argv.data);				// - 1 zbog NULL na kraju

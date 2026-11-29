@@ -214,5 +214,29 @@
     "directory": "/home/abdurrahman/kodiranje/os",
     "file": "/home/abdurrahman/kodiranje/os/src/clang/utilities/exceptions.c",
     "output": "/home/abdurrahman/kodiranje/os/compiled/obj/abort.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-Wall",
+      "-Werror",
+      "-O3",
+      "-m32",
+      "-c",
+      "-ffreestanding",
+      "-fno-pic",
+      "-Isrc/clangh",
+      "-Isrc/clangh/stdlib",
+      "-Isrc/clangh/keyboard",
+      "-Isrc/clangh/shell",
+      "-Isrc/clangh/pong",
+      "-Isrc/clangh/utilities",
+      "-o",
+      "compiled/obj/string.o",
+      "src/clang/utilities/string.c"
+    ],
+    "directory": "/home/abdurrahman/kodiranje/os",
+    "file": "/home/abdurrahman/kodiranje/os/src/clang/utilities/string.c",
+    "output": "/home/abdurrahman/kodiranje/os/compiled/obj/string.o"
   }
 ]

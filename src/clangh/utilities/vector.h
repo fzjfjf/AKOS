@@ -1,11 +1,12 @@
+
 #pragma once
 
-#include <kstdlib.h>   /* kmalloc, krealloc, kfree */
+#include <kstdlib.h>
+#include <exceptions.h>
 
 #define VECTOR_INITIAL_CAP 8
-#define VECTOR_NPOS ((size_t)-1)
 
-#define __VEC_VER_1_0
+#define __VEC_VER_2_0
 
 #define DEFINE_VECTOR(type, name) \
     typedef struct { \
@@ -14,98 +15,111 @@
         size_t cap; \
     } name; \
     \
-    /* ne alocira ništa, prvi push to odradi */ \
     static inline void name##_init(name *v) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
         v->data = NULL; \
         v->size = 0; \
         v->cap = 0; \
     } \
     \
-    /* oslobodi memoriju, vektor je poslije toga prazan i upotrebljiv */ \
     static inline void name##_free(name *v) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
         if (v->data) kfree(v->data); \
         v->data = NULL; \
         v->size = 0; \
         v->cap = 0; \
     } \
     \
-    /* osigura kapacitet za bar n elemenata, false ako alokacija pukne */ \
-    static inline bool name##_reserve(name *v, size_t n) { \
-        if (n <= v->cap) return true; \
-        if (n > ((size_t)-1) / sizeof(type)) return false; \
+    static inline void name##_reserve(name *v, size_t n) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
+        if (n <= v->cap) return; \
+        if (n > ((size_t)-1) / sizeof(type)) \
+            THROW(VEC_CAPACITY_OVERFLOW); \
         type *p = v->data \
             ? (type *)krealloc(v->data, n * sizeof(type)) \
             : (type *)kmalloc(n * sizeof(type)); \
-        if (!p) return false; /* stari data ostaje valjan */ \
+        if (!p) THROW(VEC_ALLOCATION_FAILED); \
         v->data = p; \
         v->cap = n; \
-        return true; \
     } \
     \
     static inline bool name##_is_empty(const name *v) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
         return v->size == 0; \
     } \
     \
     static inline void name##_clear(name *v) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
         v->size = 0; \
     } \
     \
-    static inline bool name##_push(name *v, type x) { \
+    static inline void name##_push(name *v, type x) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
         if (v->size == v->cap) { \
             size_t ncap = v->cap ? v->cap * 2 : VECTOR_INITIAL_CAP; \
-            if (ncap < v->cap) return false; /* overflow */ \
-            if (!name##_reserve(v, ncap)) return false; \
+            if (ncap < v->cap) THROW(VEC_CAPACITY_OVERFLOW); \
+            name##_reserve(v, ncap); \
         } \
         v->data[v->size++] = x; \
-        return true; \
     } \
     \
-    static inline bool name##_pop(name *v, type *out) { \
-        if (v->size == 0) return false; \
+    static inline void name##_pop(name *v, type *out) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
+        if (v->size == 0) THROW(VEC_EMPTY); \
         v->size--; \
         if (out) *out = v->data[v->size]; \
-        return true; \
     } \
     \
-    /* vrijednost na indeksu, BEZ provjere granica (kao v[i]) */ \
     static inline type name##_at(const name *v, size_t i) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
+        if (i >= v->size) THROW(VEC_INVALID_INDEX); \
         return v->data[i]; \
     } \
     \
-    /* pointer na element, NULL ako je indeks van granica */ \
     static inline type *name##_atp(name *v, size_t i) { \
-        return i < v->size ? &v->data[i] : NULL; \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
+        if (i >= v->size) THROW(VEC_INVALID_INDEX); \
+        return &v->data[i]; \
     } \
     \
-    /* indeks prvog elementa jednakog x (==), ili VECTOR_NPOS */ \
     static inline size_t name##_idx_of(const name *v, type x) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
         for (size_t i = 0; i < v->size; i++) \
             if (v->data[i] == x) return i; \
-        return VECTOR_NPOS; \
+        THROW(VEC_NOT_FOUND); \
     } \
     \
-    /* isto, s vlastitim komparatorom (true = jednaki), za structove i stringove */ \
-    static inline size_t name##_idx_of_comp(const name *v, type x, \
-                         bool (*comparator)(const type *a, const type *b)) { \
+    static inline size_t name##_idx_of_comp( \
+        const name *v, type x, \
+        bool (*comparator)(const type *a, const type *b)) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
+        if (!comparator) THROW(VEC_INVALID_COMPARATOR); \
         for (size_t i = 0; i < v->size; i++) \
             if (comparator(&v->data[i], &x)) return i; \
-        return VECTOR_NPOS; \
+        THROW(VEC_NOT_FOUND); \
     } \
     \
-    static inline bool name##_insert(name *v, size_t idx, type x) { \
-        if (idx > v->size) return false; \
-        if (!name##_push(v, x)) return false; /* osigura mjesto */ \
+    static inline void name##_insert(name *v, size_t idx, type x) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
+        if (idx > v->size) THROW(VEC_INVALID_INDEX); \
+        name##_push(v, x); \
         for (size_t i = v->size - 1; i > idx; i--) \
             v->data[i] = v->data[i - 1]; \
         v->data[idx] = x; \
-        return true; \
     } \
     \
-    static inline bool name##_remove(name *v, size_t idx, type *out) { \
-        if (idx >= v->size) return false; \
+    static inline void name##_remove(name *v, size_t idx, type *out) { \
+        if (!v) THROW(VEC_INVALID_REFERENCE); \
+        if (idx >= v->size) THROW(VEC_INVALID_INDEX); \
         if (out) *out = v->data[idx]; \
         for (size_t i = idx; i + 1 < v->size; i++) \
             v->data[i] = v->data[i + 1]; \
         v->size--; \
-        return true; \
     }
+
+#ifdef DEFINE_STD_VECTORS
+DEFINE_VECTOR(int, vec_int);
+DEFINE_VECTOR(char, vec_char);
+DEFINE_VECTOR(char*, vec_cstr);
+DEFINE_VECTOR(double, vec_lf);
+#endif
