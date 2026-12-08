@@ -241,8 +241,10 @@ void *krealloc_s(void *src, size_t size)
 }
 
 NO_THROW
-size_t kmemcpy(address8 dest, address8 src, size_t count)
+size_t kmemcpy(address8 dest, const_address8 src, size_t count)
 {
+	if (dest == src) return 0;
+	
 	int len = 0;
 
 	while (count--) {
@@ -255,12 +257,25 @@ size_t kmemcpy(address8 dest, address8 src, size_t count)
 	return len;
 }
 
-int kprintf(char *format, ...)
+size_t kmemmove(address8 dest, address8 src, size_t count)		// src cannot be const since src and dest can overlap
+{
+	if (dest < src) {
+		for (size_t i = 0; i < count; i++)
+			dest[i] = src[i];
+	} else {
+		for (size_t i = count; i > 0; i--)
+			dest[i - 1] = src[i - 1];
+	}
+
+	return count;
+}
+
+int kprintf(const char *format, ...)
 {
 	va_list args;
 
 	int count = 0;
-	char *temp_format = format;
+	const char *temp_format = format;
 	// get count
 	while (*temp_format) {
 		if (*temp_format == '%') {
@@ -282,6 +297,12 @@ int kprintf(char *format, ...)
 						kputc(str_at(s, i));
 					}
 					
+					break;
+				}
+				case 'e': {
+					int err = va_arg(args, int);
+
+					kprintf("[%x, %s]", err, get_err_msg(err));
 					break;
 				}
 				case '%':
@@ -307,33 +328,27 @@ int kprintf(char *format, ...)
 					break;
 				case 'i':		// intentional
 				case 'd': {
-					char* temp_si = kmalloc(12);						// NOLINT
-					if (!temp_si) goto stop_mem_err;
+					char temp_si[12];
 
 					itoa(va_arg(args, int), temp_si);
 					kprint(temp_si);
-					kfree(temp_si);
 
 					break;
 				}
 				case 'u': {
-					char *temp_su = kmalloc(11);						// NOLINT
-					if (!temp_su) goto stop_mem_err;
+					char temp_su[11];
 
 					uitoa(va_arg(args, unsigned int), temp_su);
 					kprint(temp_su);
-					kfree(temp_su);
 
 					break;
 				}
 				case 'p':				// intentional
 				case 'x': {
-					char *temp_sx = kmalloc(11);						// NOLINT
-					if (!temp_sx) goto stop_mem_err;
+					char temp_sx[11];
 
 					xtoa(va_arg(args, unsigned int), temp_sx);
 					kprint(temp_sx);
-					kfree(temp_sx);
 
 					break;
 				}
@@ -341,33 +356,27 @@ int kprintf(char *format, ...)
 					switch (*++format) {
 						case 'u': {
 							// NOLINT - placeholder temporarily
-							char *temp_slu = kmalloc(21);				// NOLINT
-							if (!temp_slu) goto stop_mem_err;
+							char temp_slu[21];
 
 							lutoa(va_arg(args, uint64_t), temp_slu);
 							kprint(temp_slu);
-							kfree(temp_slu);
 
 							break;
 						}
 					case 'd':
 					case 'i': {
-							char *temp_sli = kmalloc(21);				// NOLINT
-							if (!temp_sli) goto stop_mem_err;
+							char temp_sli[21];
 
 							litoa(va_arg(args, int64_t), temp_sli);
 							kprint(temp_sli);
-							kfree(temp_sli);
 
 							break;
 						}
 						case 'x': {
-							char *temp_slx = kmalloc(21);				// NOLINT
-							if (!temp_slx) goto stop_mem_err;
+							char temp_slx[21];
 
 							litoa(va_arg(args, int64_t), temp_slx);
 							kprint(temp_slx);
-							kfree(temp_slx);
 
 							break;
 						}
@@ -380,10 +389,6 @@ int kprintf(char *format, ...)
 					stop:
 					va_end(args);
 					THROW(STD_BAD_FORMAT);
-
-					stop_mem_err:
-					va_end(args);
-					THROW(STD_OUT_OF_MEMORY);
 			}
 		} else {
 			kputc(*format);
@@ -725,3 +730,38 @@ bool kstrncmp(char *s1, char *s2, size_t n)
 
 	return true;
 }
+
+#define ERR_CASE(x) case x: return #x
+
+const char* get_err_msg(int err)
+{
+	switch (err) {
+		ERR_CASE(SUCCESS);
+
+		ERR_CASE(STD_BAD_FORMAT);
+		ERR_CASE(STD_BAD_STRING);
+		ERR_CASE(STD_INTEGER_OVERFLOW);
+		ERR_CASE(STD_OUT_OF_MEMORY);
+
+		ERR_CASE(STR_FAILED_INIT);
+		ERR_CASE(STR_INVALID_REFERENCE);
+		ERR_CASE(STR_INVALID_STRING);
+		ERR_CASE(STR_INVALID_INDEX);
+		ERR_CASE(STR_RESIZE_TOO_SMALL);
+
+		ERR_CASE(VEC_INVALID_REFERENCE);
+		ERR_CASE(VEC_INVALID_INDEX);
+		ERR_CASE(VEC_EMPTY);
+		ERR_CASE(VEC_NOT_FOUND);
+		ERR_CASE(VEC_ALLOCATION_FAILED);
+		ERR_CASE(VEC_CAPACITY_OVERFLOW);
+		ERR_CASE(VEC_INVALID_COMPARATOR);
+
+		default:
+		if (err >= _START_APPLICATION_CODES && err <= _END_APPLICATION_CODES)
+			return "APPLICATION_ERROR";
+		return "UNKNOWN_ERROR";
+	}
+}
+
+#undef ERR_CASE

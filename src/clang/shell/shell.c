@@ -72,7 +72,7 @@ void dispatcher(char *command, int index, char *help_message[],				// for built 
 				TRY {
 					programs[i]((int)argv.size - 1, argv.data);				// - 1 zbog NULL na kraju
 				} CATCH(e) {
-					kprintf("\nException occured during %s. Error code: %x\n", argv.data[0], e);
+					kprintf("\nException occured during %s. Error code: %e\n", argv.data[0], e);
 				} END_TRY
 
 				StrVec_free(&argv);

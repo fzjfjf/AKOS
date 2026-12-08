@@ -96,16 +96,19 @@ void kmain()
 	//
 	// VecInt_free(&v);
 
+	string_t s = {0}; TRY {
+		s = str_init(0);
+		kprintf("%p", s.s);
 
-	// TRY {
-	// 	string_t s = str_init();
-	// 	kprintf("%p", s.data);
-	// 	str_append_cs(&s, "Hello world!");
-	// 	kprintf("\n%S\n", &s);
-	// 	str_destroy(&s);
-	// } CATCH(e) {
-	// 	kprintf("e: %d\n", e);
-	// } END_TRY
+		str_append(&s, "Hello world!");
+		kprintf("\n%S\n", &s);
+
+		str_insert_at(&s, 4, "TEST");
+		kprintf("\n%S, %d\n", &s, s.size);
+	} CATCH(e) {
+		kprintf("e: %d\n", e);
+	} END_TRY; str_destroy(&s);
+
 
 	// ========== SHELL ==========
 	// start shell
@@ -119,8 +122,8 @@ void kmain()
 	TRY {
 		shell(programs, program_names, SIZE(programs));
 	} CATCH(e) {
-		kprintf("Uncaught exception happened in SHELL or in running program, with exception %d\n", e);
-		kprintf("Unexpected state, waiting 5 seconds and panicing...");
+		kprintf("Uncaught exception happened in SHELL or in running program, with exception %e\n", e);
+		kprintf("Unexpected state, waiting and panicing...");
 
 		uint64_t time = millis();
 
