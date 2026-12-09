@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 #include <klimits.h>
+#include <range_for.h>
 
 #ifdef INCLUDE_COLORS_AUTO
 #include <vga_colors.h>
@@ -13,9 +14,6 @@
 #define MAX_NUM_LINES 24
 #define HEAP_START (address8)0xb0000000
 #define HEAP_END (address8)0xbfffffff
-
-#define SIZE(x) ( sizeof((x)) / sizeof((x)[0]) )						// x HAS TO BE AN ARRAY, NOT A POINTER
-#define RANGE_FOR(cont, it) for (int it = 0; it < (cont).size; it++)	// cont HAS TO HAVE FIELD `size`; `it` is the name for the iterator, eg. i, j, k, index...
 
 #define true 1
 #define false 0

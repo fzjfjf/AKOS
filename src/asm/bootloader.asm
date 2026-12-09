@@ -23,16 +23,16 @@ start:
 		inc bx			; increment bx to get next character
 		jmp start_loop1		; if not reached go to start again
 	end_loop1:			; a label to signify to us the loop is done
-	
+
 	; =============== LOAD INITIALIZER ===============
 	load_kernel:
 	mov ax, 0x8000			; space to load init into
 	mov es, ax			; load like this since 8086 is shit
 	mov bx, 0x00			; start at offset 0
 	; init is loaded into 0x8000:0x0000 or 0x80000, a lot of numbers, i know
-	
+
 	mov ah, 0x02			; 0x02 for reading disk
-	mov al, 60			; number of sectors to read 
+	mov al, 60			; number of sectors to read
 	mov ch, 0x00			; cylinder 0, whatever that is
 	mov cl, 0x02			; sector at which we are starting
 	mov dh, 0x00			; head 0
@@ -47,7 +47,7 @@ start:
     out 0x92, al
 
 	jmp 0x8000:0x0000		; jump to the initializer, goodbye cruel 8086 world!
-	
+
 	; =============== ERROR HANDLING ===============
 	error_reading:
 	mov ah, 0x0e

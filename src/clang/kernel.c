@@ -5,7 +5,7 @@
 #include <utilities/utilities.h>
 #include <idt.h>
 #include <calc.h>
-#include <vector.h>
+// #include <vector.h>
 #include <keyboard.h>
 
 #include <string.h>
@@ -14,7 +14,7 @@
 extern VGA_t vga_args;
 extern void kpanic();
 
-DEFINE_VECTOR(int, VecInt);
+// DEFINE_VECTOR(int, VecInt);
 
 void print_OK(char *s, bool r)
 {
@@ -96,18 +96,21 @@ void kmain()
 	//
 	// VecInt_free(&v);
 
-	string_t s = {0}; TRY {
-		s = str_init(0);
-		kprintf("%p", s.s);
 
+	TRY
+		string_t s = str_init(0); reg_clean(str_cleanup, &s);			// make string (reg_clean will destroy s
+																		// automatically on end of TRY)
 		str_append(&s, "Hello world!");
 		kprintf("\n%S\n", &s);
 
+		RANGE_FOR(s, i) kprintf("Char at %d: %c\n", i, str_at(&s, i));
+
 		str_insert_at(&s, 4, "TEST");
-		kprintf("\n%S, %d\n", &s, s.size);
-	} CATCH(e) {
+		kprintf("\n%S, %d\n", &s, str_size(&s));
+
+	CATCH(e)
 		kprintf("e: %d\n", e);
-	} END_TRY; str_destroy(&s);
+	END_TRY;
 
 
 	// ========== SHELL ==========

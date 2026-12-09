@@ -5,13 +5,14 @@
 #pragma once
 
 typedef struct {
-	char *s;
+	char *_s;
 	size_t size;
-	size_t capacity;
-	bool throw;
+	size_t _capacity;
 } string_t;
 
-void str_destroy(string_t *s);
+
+void str_destroy(string_t *s);						// Standard destroy
+void str_cleanup(void *s);					 		// Use with exception register mechanism
 size_t str_size(string_t *s);
 char str_at(string_t *s, size_t i);
 void str_resize(string_t *self, size_t new_capacity);

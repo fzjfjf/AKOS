@@ -1,0 +1,471 @@
+
+typedef long int ptrdiff_t;
+typedef long unsigned int size_t;
+typedef int wchar_t;
+typedef struct {
+  long long __max_align_ll __attribute__((__aligned__(__alignof__(long long))));
+  long double __max_align_ld
+      __attribute__((__aligned__(__alignof__(long double))));
+} max_align_t;
+typedef unsigned char __u_char;
+typedef unsigned short int __u_short;
+typedef unsigned int __u_int;
+typedef unsigned long int __u_long;
+typedef signed char __int8_t;
+typedef unsigned char __uint8_t;
+typedef signed short int __int16_t;
+typedef unsigned short int __uint16_t;
+typedef signed int __int32_t;
+typedef unsigned int __uint32_t;
+typedef signed long int __int64_t;
+typedef unsigned long int __uint64_t;
+typedef __int8_t __int_least8_t;
+typedef __uint8_t __uint_least8_t;
+typedef __int16_t __int_least16_t;
+typedef __uint16_t __uint_least16_t;
+typedef __int32_t __int_least32_t;
+typedef __uint32_t __uint_least32_t;
+typedef __int64_t __int_least64_t;
+typedef __uint64_t __uint_least64_t;
+typedef long int __quad_t;
+typedef unsigned long int __u_quad_t;
+typedef long int __intmax_t;
+typedef unsigned long int __uintmax_t;
+typedef unsigned long int __dev_t;
+typedef unsigned int __uid_t;
+typedef unsigned int __gid_t;
+typedef unsigned long int __ino_t;
+typedef unsigned long int __ino64_t;
+typedef unsigned int __mode_t;
+typedef unsigned long int __nlink_t;
+typedef long int __off_t;
+typedef long int __off64_t;
+typedef int __pid_t;
+typedef struct {
+  int __val[2];
+} __fsid_t;
+typedef long int __clock_t;
+typedef unsigned long int __rlim_t;
+typedef unsigned long int __rlim64_t;
+typedef unsigned int __id_t;
+typedef long int __time_t;
+typedef unsigned int __useconds_t;
+typedef long int __suseconds_t;
+typedef long int __suseconds64_t;
+typedef int __daddr_t;
+typedef int __key_t;
+typedef int __clockid_t;
+typedef void *__timer_t;
+typedef long int __blksize_t;
+typedef long int __blkcnt_t;
+typedef long int __blkcnt64_t;
+typedef unsigned long int __fsblkcnt_t;
+typedef unsigned long int __fsblkcnt64_t;
+typedef unsigned long int __fsfilcnt_t;
+typedef unsigned long int __fsfilcnt64_t;
+typedef long int __fsword_t;
+typedef long int __ssize_t;
+typedef long int __syscall_slong_t;
+typedef unsigned long int __syscall_ulong_t;
+typedef __off64_t __loff_t;
+typedef char *__caddr_t;
+typedef long int __intptr_t;
+typedef unsigned int __socklen_t;
+typedef int __sig_atomic_t;
+typedef __int8_t int8_t;
+typedef __int16_t int16_t;
+typedef __int32_t int32_t;
+typedef __int64_t int64_t;
+typedef __uint8_t uint8_t;
+typedef __uint16_t uint16_t;
+typedef __uint32_t uint32_t;
+typedef __uint64_t uint64_t;
+typedef __int_least8_t int_least8_t;
+typedef __int_least16_t int_least16_t;
+typedef __int_least32_t int_least32_t;
+typedef __int_least64_t int_least64_t;
+typedef __uint_least8_t uint_least8_t;
+typedef __uint_least16_t uint_least16_t;
+typedef __uint_least32_t uint_least32_t;
+typedef __uint_least64_t uint_least64_t;
+typedef signed char int_fast8_t;
+typedef long int int_fast16_t;
+typedef long int int_fast32_t;
+typedef long int int_fast64_t;
+typedef unsigned char uint_fast8_t;
+typedef unsigned long int uint_fast16_t;
+typedef unsigned long int uint_fast32_t;
+typedef unsigned long int uint_fast64_t;
+typedef long int intptr_t;
+typedef unsigned long int uintptr_t;
+typedef __intmax_t intmax_t;
+typedef __uintmax_t uintmax_t;
+
+typedef volatile unsigned char *address8;
+typedef volatile unsigned const char *const_address8;
+typedef volatile uint16_t *address16;
+typedef volatile const uint16_t *const_address16;
+typedef volatile uint32_t *address32;
+typedef volatile const uint32_t *const_address32;
+typedef unsigned char byte;
+typedef uint8_t bool;
+typedef unsigned char uchar;
+typedef uint16_t word;
+typedef uint32_t dword;
+typedef uint64_t qword;
+typedef struct {
+  volatile unsigned char *vga;
+  uint8_t line_number;
+  uint8_t column_number;
+  uint8_t color;
+  bool remove_line_below;
+} VGA_t;
+void kfree(void *p);
+void *kmalloc(size_t size) __attribute__((malloc));
+void *krealloc(void *ptr, size_t size) __attribute__((alloc_size(2)));
+void kmem_zero(address8 start, address8 end);
+void kclear_vga_buffer();
+size_t kmemcpy(address8 dest, const_address8 src, size_t n);
+size_t kmemmove(address8 dest, address8 src, size_t n);
+void *kmalloc_s(size_t) __attribute__((malloc));
+void *krealloc_s(void *, size_t) __attribute__((alloc_size(2)));
+int kprintf(const char *format, ...);
+void kputc(char c);
+void kprint(char *s);
+void itoa(int integer, char *string);
+void uitoa(unsigned int integer, char *string);
+void xtoa(unsigned int integer, char *string);
+void litoa(int64_t long_integer, char *string);
+void lutoa(uint64_t long_integer, char *string);
+void lxtoa(uint64_t long_integer, char *string);
+int atoi(const char *s);
+int atoi_s(const char *s);
+bool kstrcmp(char *s1, char *s2);
+bool kstrcmp_s(char *, char *, size_t);
+size_t kstrlen(const char *s);
+size_t kstrlen_s(const char *s, size_t max_len);
+bool kstrcmp_ws(char *, char *);
+bool kstrcmp_ws_s(char *, char *, size_t);
+char *strchr(char *, char);
+char *strstr(char *, char *);
+bool kstrncmp(char *, char *, size_t);
+void kupdate_cursor(uint16_t pos);
+void reboot(uint64_t passwd);
+int kdo_nothing();
+const char *get_err_msg(int err);
+typedef enum : int {
+  SUCCESS = 0,
+  STD_BAD_FORMAT = (1 << 8),
+  STD_BAD_STRING,
+  STD_INTEGER_OVERFLOW,
+  STD_OUT_OF_MEMORY,
+  _STD_END = (1 << 9) - 1,
+  STR_FAILED_INIT,
+  STR_INVALID_REFERENCE,
+  STR_INVALID_STRING,
+  STR_INVALID_INDEX,
+  STR_RESIZE_TOO_SMALL,
+  _STR_END = _STD_END + 128,
+  VEC_INVALID_REFERENCE,
+  VEC_INVALID_INDEX,
+  VEC_EMPTY,
+  VEC_NOT_FOUND,
+  VEC_ALLOCATION_FAILED,
+  VEC_CAPACITY_OVERFLOW,
+  VEC_INVALID_COMPARATOR,
+  _VEC_END = _STR_END + 128,
+  _START_APPLICATION_CODES = (-2147483647 - 1),
+  _END_APPLICATION_CODES = -1,
+} exception_codes_e;
+
+typedef void (*program_t)(int argc, char *argv[]);
+void shell(program_t programs[], char *names[], size_t count);
+
+void pong(int argc, char *argv[]);
+
+void sl(int argc, char *argv[]);
+void zemo(int argc, char *argv[]);
+
+void load_idt();
+uint64_t millis();
+
+void calc(int argc, char *argv[]);
+
+typedef struct Cleanup {
+  void (*destroy)(void *);
+  void *arg;
+  struct Cleanup *prev;
+} Cleanup;
+typedef struct ExcFrame {
+  void *buf[5];
+  struct ExcFrame *prev;
+  Cleanup *cleanup_top;
+  int code;
+} ExcFrame;
+extern ExcFrame *exc_top;
+void reg_clean(void (*destroy)(void *), void *arg);
+void cleanup_run(ExcFrame *frame);
+__attribute__((noreturn, noinline)) void THROW(int code);
+
+void keyboard_handler();
+void keyboard_init();
+__attribute__((deprecated)) size_t kinput_b(char *s);
+char kgetchar_nb();
+
+typedef struct {
+  char *_s;
+  size_t _size;
+  size_t _capacity;
+} string_t;
+void str_destroy(string_t *s);
+inline void str_cleanup(void *s) { str_destroy((string_t *)s); }
+size_t str_size(string_t *s);
+char str_at(string_t *s, size_t i);
+void str_resize(string_t *self, size_t new_capacity);
+void _str_append_c(string_t *s, const char);
+void _str_append_cs(string_t *s, const char *);
+void _str_append_str(string_t *s, const string_t *);
+void _str_insert_c_at(string_t *self, size_t index, const char c);
+void _str_insert_cs_at(string_t *self, size_t index, const char *cs);
+void _str_insert_str_at(string_t *self, size_t index, const string_t *other);
+string_t str_init_with_capacity(size_t starting_capacity);
+string_t str_init_from_charp(const char *cs);
+string_t str_init_from_other_str(const string_t *self);
+extern VGA_t vga_args;
+extern void kpanic();
+typedef struct {
+  int *data;
+  size_t size;
+  size_t cap;
+} VecInt;
+static inline void VecInt_init(VecInt *v) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  v->data = ((void *)0);
+  v->size = 0;
+  v->cap = 0;
+}
+static inline void VecInt_free(VecInt *v) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  if (v->data)
+    kfree(v->data);
+  v->data = ((void *)0);
+  v->size = 0;
+  v->cap = 0;
+}
+static inline void VecInt_reserve(VecInt *v, size_t n) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  if (n <= v->cap)
+    return;
+  if (n > ((size_t)-1) / sizeof(int))
+    THROW(VEC_CAPACITY_OVERFLOW);
+  int *p = v->data ? (int *)krealloc(v->data, n * sizeof(int))
+                   : (int *)kmalloc(n * sizeof(int));
+  if (!p)
+    THROW(VEC_ALLOCATION_FAILED);
+  v->data = p;
+  v->cap = n;
+}
+static inline bool VecInt_is_empty(const VecInt *v) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  return v->size == 0;
+}
+static inline void VecInt_clear(VecInt *v) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  v->size = 0;
+}
+static inline void VecInt_push(VecInt *v, int x) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  if (v->size == v->cap) {
+    size_t ncap = v->cap ? v->cap * 2 : 8;
+    if (ncap < v->cap)
+      THROW(VEC_CAPACITY_OVERFLOW);
+    VecInt_reserve(v, ncap);
+  }
+  v->data[v->size++] = x;
+}
+static inline void VecInt_pop(VecInt *v, int *out) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  if (v->size == 0)
+    THROW(VEC_EMPTY);
+  v->size--;
+  if (out)
+    *out = v->data[v->size];
+}
+static inline int VecInt_at(const VecInt *v, size_t i) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  if (i >= v->size)
+    THROW(VEC_INVALID_INDEX);
+  return v->data[i];
+}
+static inline int *VecInt_atp(VecInt *v, size_t i) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  if (i >= v->size)
+    THROW(VEC_INVALID_INDEX);
+  return &v->data[i];
+}
+static inline size_t VecInt_idx_of(const VecInt *v, int x) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  for (size_t i = 0; i < v->size; i++)
+    if (v->data[i] == x)
+      return i;
+  THROW(VEC_NOT_FOUND);
+}
+static inline size_t VecInt_idx_of_comp(const VecInt *v, int x,
+                                        bool (*comparator)(const int *a,
+                                                           const int *b)) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  if (!comparator)
+    THROW(VEC_INVALID_COMPARATOR);
+  for (size_t i = 0; i < v->size; i++)
+    if (comparator(&v->data[i], &x))
+      return i;
+  THROW(VEC_NOT_FOUND);
+}
+static inline void VecInt_insert(VecInt *v, size_t idx, int x) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  if (idx > v->size)
+    THROW(VEC_INVALID_INDEX);
+  VecInt_push(v, x);
+  for (size_t i = v->size - 1; i > idx; i--)
+    v->data[i] = v->data[i - 1];
+  v->data[idx] = x;
+}
+static inline void VecInt_remove(VecInt *v, size_t idx, int *out) {
+  if (!v)
+    THROW(VEC_INVALID_REFERENCE);
+  if (idx >= v->size)
+    THROW(VEC_INVALID_INDEX);
+  if (out)
+    *out = v->data[idx];
+  for (size_t i = idx; i + 1 < v->size; i++)
+    v->data[i] = v->data[i + 1];
+  v->size--;
+};
+void print_OK(char *s, bool r) {
+  vga_args.color = 0x0F;
+  if (r)
+    kprint("\r[");
+  else
+    kprint("[");
+  vga_args.color = 0x0A;
+  kprint("OK");
+  vga_args.color = 0x0F;
+  kprint("] ");
+  kprint(s);
+}
+void kmain() {
+  keyboard_init();
+  print_OK("Subscribed to Kernel\n", 0);
+  load_idt();
+  print_OK("IDT Loaded\n", 0);
+  {
+    *(address8)(0xb8000 + 3) = 0x0A;
+    *(address8)(0xb8000 + 5) = 0x0A;
+  }
+  kprint("[  ] Zeroing heap memory...");
+  kmem_zero((address8)0xb0000000, (address8)0xbfffffff);
+  print_OK("Zeroed heap memory        \n", 1);
+  kprint("[TEST] Testing kmalloc...");
+  char *test = kmalloc(128);
+  if (test == ((void *)0))
+    goto kmalloc_error;
+  *test = 'A';
+  kfree(test);
+  test = kmalloc(128);
+  if (test == ((void *)0) || *test == 'A')
+    goto kmalloc_error;
+  kfree(test);
+  print_OK("kmalloc WORKS              \n", 1);
+  {
+    ExcFrame _f;
+    _f.prev = exc_top;
+    _f.cleanup_top = ((void *)0);
+    exc_top = &_f;
+    if (__builtin_setjmp(_f.buf) == 0) {
+      string_t s = _Generic((0),
+          int: str_init_with_capacity,
+          long: str_init_with_capacity,
+          unsigned int: str_init_with_capacity,
+          unsigned long: str_init_with_capacity,
+          char *: str_init_from_charp,
+          const char *: str_init_from_charp,
+          string_t *: str_init_from_other_str,
+          const string_t *: str_init_from_other_str)((0));
+      reg_clean(str_cleanup, &s);
+      _Generic(("Hello world!"),
+          char: _str_append_c,
+          int: _str_append_c,
+          char *: _str_append_cs,
+          const char *: _str_append_cs,
+          string_t *: _str_append_str,
+          const string_t *: _str_append_str)((&s), ("Hello world!"));
+      kprintf("\n%S\n", &s);
+      _Generic(("TEST"),
+          char: _str_insert_c_at,
+          int: _str_insert_c_at,
+          char *: _str_insert_cs_at,
+          const char *: _str_insert_cs_at,
+          string_t *: _str_insert_str_at,
+          const string_t *: _str_insert_str_at)((&s), (4), ("TEST"));
+      kprintf("\n%S, %d\n", &s, str_size(&s));
+      cleanup_run(&_f);
+      exc_top = _f.prev;
+    } else {
+      cleanup_run(&_f);
+      exc_top = _f.prev;
+      __attribute__((unused)) int e = _f.code;
+      kprintf("e: %d\n", e);
+    }
+  };
+  program_t programs[] = {pong, sl, calc};
+  char *program_names[] = {"pong", "sl", "calc"};
+  {
+    ExcFrame _f;
+    _f.prev = exc_top;
+    _f.cleanup_top = ((void *)0);
+    exc_top = &_f;
+    if (__builtin_setjmp(_f.buf) == 0) {
+      {
+        shell(programs, program_names,
+              (sizeof((programs)) / sizeof((programs)[0])));
+      }
+      cleanup_run(&_f);
+      exc_top = _f.prev;
+    } else {
+      cleanup_run(&_f);
+      exc_top = _f.prev;
+      __attribute__((unused)) int e = _f.code;
+      {
+        kprintf("Uncaught exception happened in SHELL or in running program, "
+                "with exception %e\n",
+                e);
+        kprintf("Unexpected state, waiting and panicing...");
+        uint64_t time = millis();
+        while (millis() - time < 5000) {
+          __asm__ volatile("hlt");
+        }
+        kpanic();
+      }
+    }
+  };
+kmalloc_error:
+  vga_args.color = 0xF4;
+  kprint("\r[FAILED] kmalloc DOESN'T WORK, HALTING\n");
+  goto stop;
+stop:
+  while (1) {
+    __asm__ volatile("hlt");
+  }
+}
