@@ -41,6 +41,39 @@ start:
 	int 0x13			; call the interrupt
 	jc error_reading		; if carry is set, stop now
 
+	; second part
+	mov ax, 0x8000			; space to load init into
+   	mov es, ax			; load like this since 8086 is shit
+   	mov bx, 0x7800			; start at offset 0
+   	; init is loaded into 0x8000:0x0000 or 0x80000, a lot of numbers, i know
+
+    mov ah, 0x02			; 0x02 for reading disk
+   	mov al, 2			; number of sectors to read
+   	mov ch, 0x00			; cylinder 0, whatever that is
+   	mov cl, 62			; sector at which we are starting
+   	mov dh, 0x00			; head 0
+   	mov dl, [disk_number]		; drive 0
+
+   	int 0x13			; call the interrupt
+   	jc error_reading		; if carry is set, stop now
+
+   	; third part
+   	mov ax, 0x8000			; space to load init into
+    mov es, ax			; load like this since 8086 is shit
+    mov bx, 0x7C00			; start at offset 0
+    ; init is loaded into 0x8000:0x0000 or 0x80000, a lot of numbers, i know
+
+    mov ah, 0x02			; 0x02 for reading disk
+    mov al, 58			; number of sectors to read
+    mov ch, 0x00			; cylinder 0, whatever that is
+    mov cl, 1			; sector at which we are starting
+    mov dh, 0x01			; head 0
+    mov dl, [disk_number]		; drive 0
+
+    int 0x13			; call the interrupt
+    jc error_reading		; if carry is set, stop now
+
+
 	in al, 0x92				; open a20
     or al, 2
     and al, 0xFE

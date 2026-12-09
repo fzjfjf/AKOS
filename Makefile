@@ -76,7 +76,7 @@ compiled/bin/combined.bin: $(OBJS)
 disk.img: compiled/bin/bootloader.bin compiled/bin/combined.bin
 	@echo "Making disk image..."
 	@cat compiled/bin/bootloader.bin compiled/bin/combined.bin > disk.img
-	@dd if=/dev/null of=disk.img bs=512 seek=61
+	@dd if=/dev/null of=disk.img bs=512 seek=121
 
 run: disk.img
 	@echo "Running image in QEMU..."
