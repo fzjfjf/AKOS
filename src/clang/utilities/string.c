@@ -11,6 +11,7 @@
 #define STRING_GROWTH_FACTOR 1.5f
 
 
+
 string_t str_init_with_capacity(size_t starting_capacity)
 {
 	string_t s;
@@ -19,9 +20,6 @@ string_t str_init_with_capacity(size_t starting_capacity)
 		s._s = kmalloc_s(STRING_ALLOC_SIZE);
 	else
 		s._s = kmalloc_s(starting_capacity);
-
-
-	if (!s._s) THROW(STR_FAILED_INIT);
 
 	s.size = 0;
 	s._capacity = (starting_capacity) == 0 ? STRING_ALLOC_SIZE : starting_capacity ;
@@ -33,7 +31,12 @@ string_t str_init_from_charp(const char *cs)
 {
 	string_t self;
 
-	if (!cs) THROW(STR_INVALID_REFERENCE);
+	if (!cs) THROW((ErrorInfo){
+		.code = STR_INVALID_REFERENCE,
+		.msg = get_err_msg(STR_INVALID_REFERENCE),
+		.fn = __func__,
+		.line = __LINE__
+	});
 
 	size_t len = kstrlen_s(cs, 4096);
 
@@ -54,8 +57,18 @@ string_t str_init_from_other_str(const string_t *self)
 
 void _str_append_c(string_t *s, const char c)		// NOLINT
 {
-	if (!s) THROW(STR_INVALID_REFERENCE);
-	if (!s->_s) THROW(STR_INVALID_STRING);
+	if (!s) THROW((ErrorInfo){
+		.code = STR_INVALID_REFERENCE,
+		.msg = get_err_msg(STR_INVALID_REFERENCE),
+		.fn = __func__,
+		.line = __LINE__
+	});
+	if (!s->_s) THROW((ErrorInfo){
+		.code = STR_INVALID_STRING,
+		.msg = get_err_msg(STR_INVALID_STRING),
+		.fn = __func__,
+		.line = __LINE__
+	});
 
 	if (s->size == s->_capacity) {
 		// need to expand string
@@ -70,9 +83,24 @@ void _str_append_c(string_t *s, const char c)		// NOLINT
 
 void _str_append_cs(string_t *s, const char *cs)		// NOLINT
 {
-	if (!s) THROW(STR_INVALID_REFERENCE);
-	if (s->_s == NULL) THROW(STR_INVALID_STRING);
-	if (!cs) THROW(STR_INVALID_REFERENCE);
+	if (!s) THROW((ErrorInfo){
+		.code = STR_INVALID_REFERENCE,
+		.msg = get_err_msg(STR_INVALID_REFERENCE),
+		.fn = __func__,
+		.line = __LINE__
+	});
+	if (s->_s == NULL) THROW((ErrorInfo){
+		.code = STR_INVALID_STRING,
+		.msg = get_err_msg(STR_INVALID_STRING),
+		.fn = __func__,
+		.line = __LINE__
+	});
+	if (!cs) THROW((ErrorInfo){
+		.code = STR_INVALID_REFERENCE,
+		.msg = get_err_msg(STR_INVALID_REFERENCE),
+		.fn = __func__,
+		.line = __LINE__
+	});
 
 	size_t len = kstrlen_s(cs, 4096);
 
@@ -93,13 +121,33 @@ void _str_append_str(string_t *self, const string_t *s2)		// NOLINT
 	_str_append_cs(self, s2->_s);
 }
 
-size_t str_size(string_t *s) { if (!s) THROW(STR_INVALID_REFERENCE); return s->size; }
+size_t str_size(string_t *s) { if (!s) THROW((ErrorInfo){
+		.code = STR_INVALID_REFERENCE,
+		.msg = get_err_msg(STR_INVALID_REFERENCE),
+		.fn = __func__,
+		.line = __LINE__
+	}); return s->size; }
 
 void _str_insert_c_at(string_t *self, size_t index, const char c)		// NOLINT
 {
-	if (!self) THROW(STR_INVALID_REFERENCE);
-	if (!self->_s) THROW(STR_INVALID_STRING);
-	if (index > self->size) THROW(STR_INVALID_INDEX);
+	if (!self) THROW((ErrorInfo){
+		.code = STR_INVALID_REFERENCE,
+		.msg = get_err_msg(STR_INVALID_REFERENCE),
+		.fn = __func__,
+		.line = __LINE__
+	});
+	if (!self->_s) THROW((ErrorInfo){
+		.code = STR_INVALID_STRING,
+		.msg = get_err_msg(STR_INVALID_STRING),
+		.fn = __func__,
+		.line = __LINE__
+	});
+	if (index > self->size) THROW(((ErrorInfo){
+		.code = STR_INVALID_INDEX,
+		.msg = get_err_msg(STR_INVALID_INDEX),
+		.fn = __func__,
+		.line = __LINE__
+	}));
 
 	if (self->_capacity == self->size) str_resize(self, self->_capacity * STRING_GROWTH_FACTOR);
 
@@ -111,10 +159,30 @@ void _str_insert_c_at(string_t *self, size_t index, const char c)		// NOLINT
 
 void _str_insert_cs_at(string_t *self, size_t index, const char* cs)		// NOLINT
 {
-	if (!self) THROW(STR_INVALID_REFERENCE);
-	if (!self->_s) THROW(STR_INVALID_STRING);
-	if (!cs) THROW(STR_INVALID_REFERENCE);
-	if (index > self->size) THROW(STR_INVALID_INDEX);
+	if (!self) THROW((ErrorInfo){
+		.code = STR_INVALID_REFERENCE,
+		.msg = get_err_msg(STR_INVALID_REFERENCE),
+		.fn = __func__,
+		.line = __LINE__
+	});
+	if (!self->_s) THROW((ErrorInfo){
+		.code = STR_INVALID_STRING,
+		.msg = get_err_msg(STR_INVALID_STRING),
+		.fn = __func__,
+		.line = __LINE__
+	});
+	if (!cs) THROW((ErrorInfo){
+		.code = STR_INVALID_REFERENCE,
+		.msg = get_err_msg(STR_INVALID_REFERENCE),
+		.fn = __func__,
+		.line = __LINE__
+	});
+	if (index > self->size) THROW((ErrorInfo){
+		.code = STR_INVALID_INDEX,
+		.msg = get_err_msg(STR_INVALID_INDEX),
+		.fn = __func__,
+		.line = __LINE__
+	});
 
 	size_t cs_len = kstrlen(cs);
 
@@ -138,9 +206,24 @@ void _str_insert_str_at(string_t *self, size_t index, const string_t *other)		//
 
 void str_resize(string_t *self, size_t new_capacity)
 {
-	if (!self) THROW(STR_INVALID_REFERENCE);
-	if (new_capacity < self->_capacity) THROW(STR_RESIZE_TOO_SMALL);
-	if (!self->_s) THROW(STR_INVALID_STRING);
+	if (!self) THROW((ErrorInfo){
+		.code = STR_INVALID_REFERENCE,
+		.msg = get_err_msg(STR_INVALID_REFERENCE),
+		.fn = __func__,
+		.line = __LINE__
+	});
+	if (new_capacity < self->_capacity) THROW((ErrorInfo){
+		.code = STR_RESIZE_TOO_SMALL,
+		.msg = get_err_msg(STR_RESIZE_TOO_SMALL),
+		.fn = __func__,
+		.line = __LINE__
+	});
+	if (!self->_s) THROW((ErrorInfo){
+		.code = STR_INVALID_STRING,
+		.msg = get_err_msg(STR_INVALID_STRING),
+		.fn = __func__,
+		.line = __LINE__
+	});
 	if (new_capacity == self->_capacity) return;
 
 	void *tmp = krealloc_s(self->_s, (new_capacity));		// NOLINT
@@ -150,9 +233,19 @@ void str_resize(string_t *self, size_t new_capacity)
 }
 
 char str_at(string_t *s, size_t i) {
-	if (!s) THROW(STR_INVALID_REFERENCE);
+	if (!s) THROW((ErrorInfo){
+		.code = STR_INVALID_REFERENCE,
+		.msg = get_err_msg(STR_INVALID_REFERENCE),
+		.fn = __func__,
+		.line = __LINE__
+	});
 	if (i < s->size) return s->_s[i];
-	THROW(STR_INVALID_INDEX);
+	THROW((((ErrorInfo){
+		.code = STR_INVALID_INDEX,
+		.msg = get_err_msg(STR_INVALID_INDEX),
+		.fn = __func__,
+		.line = __LINE__
+	})));
 }
 
 void str_destroy(string_t *self)

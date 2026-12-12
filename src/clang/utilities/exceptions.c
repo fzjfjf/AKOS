@@ -38,7 +38,7 @@ void cleanup_run(ExcFrame *frame)
 	}
 }
 
-void THROW(int code)
+void THROW(ErrorInfo code)
 {
 	if (!exc_top)
 		kpanic();

@@ -73,8 +73,13 @@ size_t kstrlen_s(const char *s, size_t max_len)
 {
     size_t len = 0;
     while (s[len] != 0) {
-       if (len >= max_len) {
-          THROW(STD_BAD_STRING);
+        if (len >= max_len) {
+            THROW((ErrorInfo){
+                .code = STD_BAD_STRING,
+                .msg = get_err_msg(STD_BAD_STRING),
+                .fn = __func__,
+                .line = __LINE__
+            });
        }
        len++;
     }
@@ -119,7 +124,12 @@ bool kstrcmp_s(char *s1, char *s2, size_t max_len)
     for (int i = 0; i < len1; i++) {
 
        if (len >= max_len) {
-          THROW(STD_BAD_STRING);
+          THROW((ErrorInfo){
+             .code = STD_BAD_STRING,
+             .msg = get_err_msg(STD_BAD_STRING),
+             .fn = __func__,
+             .line = __LINE__
+          });
        }
 
        if (s1[i] != s2[i]) {
@@ -146,7 +156,12 @@ bool kstrcmp_ws_s(char *s1, char *s2, size_t max_len)
 {
     size_t len = 0;
     while (*s1 != ' ' && *s1 != '\0' && *s2 != '\0') {
-       if (len >= max_len) THROW(STD_BAD_STRING);
+       if (len >= max_len) THROW((((ErrorInfo){
+      .code = STD_BAD_STRING,
+      .msg = get_err_msg(STD_BAD_STRING),
+      .fn = __func__,
+      .line = __LINE__
+   })));
 
        if (*s1 != *s2) return false;
        s1++;
@@ -258,7 +273,12 @@ NO_THROW void* kmalloc(size_t size)
 void *kmalloc_s(size_t size)
 {
     void *ptr = kmalloc(size);
-    if (!ptr) THROW(STD_OUT_OF_MEMORY);
+   if (!ptr) THROW((((ErrorInfo){
+     .code = STD_OUT_OF_MEMORY,
+     .msg = get_err_msg(STD_OUT_OF_MEMORY),
+     .fn = __func__,
+     .line = __LINE__
+  })));
     return ptr;
 }
 
@@ -284,7 +304,13 @@ void kfree_s(void*p)
     int code = kfree(p);
     if (code == SUCCESS) return;
 
-    THROW(code);
+
+    THROW((ErrorInfo){
+      .code = code,
+      .msg = get_err_msg(code),
+      .fn = __func__,
+      .line = __LINE__
+    });
 }
 
 NO_THROW
@@ -301,7 +327,12 @@ void* krealloc(void *src, size_t size)
 void *krealloc_s(void *src, size_t size)
 {
     void *new = kmalloc(size);
-    if (!new) THROW(STD_OUT_OF_MEMORY);
+   if (!new) THROW((ErrorInfo){
+     .code = STD_OUT_OF_MEMORY,
+     .msg = get_err_msg(STD_OUT_OF_MEMORY),
+     .fn = __func__,
+     .line = __LINE__
+  });
     kmemcpy(new, src, min((int)size, (int)((heap_mem_header_t*)(src - sizeof(heap_mem_header_t)))->size));
     kfree(src);
     return new;
@@ -502,9 +533,9 @@ int kprintf(const char *format, ...)
                 break;
              }
              case 'e': {
-                int err = va_arg(args, int);
+                ErrorInfo* err = va_arg(args, ErrorInfo*);
 
-                kprintf("[%x, %s]", err, get_err_msg(err));
+                kprintf("[%x, %s, %s, %d]", err->code, err->msg, err->fn, err->line);
                 break;
              }
              case '%':
@@ -590,11 +621,21 @@ int kprintf(const char *format, ...)
              default:
                 stop:
                 va_end(args);
-                THROW(STD_BAD_FORMAT);
+                THROW((ErrorInfo){
+                   .code = STD_BAD_FORMAT,
+                   .msg = get_err_msg(STD_BAD_FORMAT),
+                   .fn = __func__,
+                   .line = __LINE__
+                });
 
                 string_err:
                 va_end(args);
-                THROW(STD_BAD_REFERENCE);
+                THROW((ErrorInfo){
+                   .code = STD_BAD_REFERENCE,
+                   .msg = get_err_msg(STD_BAD_REFERENCE),
+                   .fn = __func__,
+                   .line = __LINE__
+                });
           }
        } else {
           kputc(*format);
@@ -759,7 +800,12 @@ int atoi_s(const char *s)
     while (*s == ' ' || *s == '\t') s++;         // skip zeroes
 
     size_t len = kstrlen_s(s, 20);       // get length
-    if (len == 0) THROW(STD_BAD_STRING);      // throw if ("")
+   if (len == 0) THROW((ErrorInfo){
+      .code = STD_BAD_STRING,
+      .msg = get_err_msg(STD_BAD_STRING),
+      .fn = __func__,
+      .line = __LINE__
+   });      // throw if ("")
 
     if (*s == '-') {                        // check sign
        sign = -1;
@@ -771,11 +817,21 @@ int atoi_s(const char *s)
        len--;
     }
 
-    if (len == 0) THROW(STD_BAD_STRING);      // if len after removal of sign iz zero ("-")
+   if (len == 0) THROW((ErrorInfo){
+       .code = STD_BAD_STRING,
+       .msg = get_err_msg(STD_BAD_STRING),
+       .fn = __func__,
+       .line = __LINE__
+    });      // if len after removal of sign iz zero ("-")
 
     for (size_t i = 0; i < len; i++) {          // if other than numbers
        if (s[i] < '0' || s[i] > '9') {
-          THROW(STD_BAD_STRING);
+          THROW((ErrorInfo){
+             .code = STD_BAD_STRING,
+             .msg = get_err_msg(STD_BAD_STRING),
+             .fn = __func__,
+             .line = __LINE__
+          });
        }
     }
 
@@ -787,7 +843,12 @@ int atoi_s(const char *s)
        // magic
        if (result < limit / 10 ||
           (result == limit / 10 && -digit < limit % 10)) {
-          THROW(STD_INTEGER_OVERFLOW);
+          THROW((ErrorInfo){
+             .code = STD_INTEGER_OVERFLOW,
+             .msg = get_err_msg(STD_INTEGER_OVERFLOW),
+             .fn = __func__,
+             .line = __LINE__
+          });
           }
 
        result = result * 10 - digit;

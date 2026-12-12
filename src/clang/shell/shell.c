@@ -46,6 +46,8 @@ void dispatcher(char *command, int index, char *help_message[],				// for built 
 		for (int i = 0; i < 100; i++) __asm__ volatile("pop %eax");
 		for (int i = 0; i < 100; i++) __asm__ volatile("push $0xffffffff");
 		kpanic();
+	} else if (kstrcmp_ws(command, "debugthrow") == true) {
+		THROW((ErrorInfo){.code = SUCCESS, .msg = get_err_msg(SUCCESS), .fn = __func__, .line = __LINE__});
 	} else if (index == 1) {
 
 	} else {

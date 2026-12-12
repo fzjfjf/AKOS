@@ -5,7 +5,7 @@
 #include <utilities/utilities.h>
 #include <idt.h>
 #include <calc.h>
-// #include <vector.h>
+#include <vector.h>
 #include <keyboard.h>
 
 #include <string.h>
@@ -14,7 +14,7 @@
 extern VGA_t vga_args;
 extern void kpanic();
 
-// DEFINE_VECTOR(int, VecInt);
+DEFINE_VECTOR(int, VecInt);
 
 void print_OK(char *s, bool r)
 {
@@ -63,39 +63,43 @@ void kmain()
 	if (test == NULL || *test == 'A') goto kmalloc_error;
 	kfree(test);
 	print_OK("kmalloc WORKS              \n", true);
-
-	// test for cursor
+	//
+	// //test for cursor
 	// kmem_zero((address8)VGA_ADDRESS, VGA_ADDRESS + (address8)2000);
 	// *((address8)0xb8001) = 0x0f;
 	// kupdate_cursor(0);
 	// goto stop;
 
-	// test kprintf
-	// kprintf("Testing kprintf: %c, %b, %s, %i, %i, %i, %p, %x\n", 'A', 1, "test", 100, -100, 0, test, 0x0f);
-	// // test itoa
-	// char *test_itoa = kmalloc(12);
-	// itoa(-100, test_itoa);
-	// char *test_itoa2 = kmalloc(12);
-	// itoa(100, test_itoa2);
-	// kprintf("100: %s\n-100: %s\n", test_itoa2, test_itoa);
-	// kfree(test_itoa);
-	// kfree(test_itoa2);
+	//test kprintf
+	kprintf("Testing kprintf: %c, %b, %s, %i, %i, %i, %p, %x\n", 'A', 1, "test", 100, -100, 0, test, 0x0f);
+	// test itoa
+	char *test_itoa = kmalloc(12);
+	itoa(-100, test_itoa);
+	char *test_itoa2 = kmalloc(12);
+	itoa(100, test_itoa2);
+	kprintf("100: %s\n-100: %s\n", test_itoa2, test_itoa);
+	kfree(test_itoa);
+	kfree(test_itoa2);
 
-	// VecInt v;
-	// VecInt_init(&v);
-	//
-	// for (int i = 0; i < 10; i++) {
-	// 	VecInt_push(&v, i);
-	// }
-	//
-	// RANGE_FOR(v, i) {
-	// 	kprintf("%i\n", VecInt_at(&v, i));
-	// }
-	// kprintf("%i\n", VecInt_at(&v, 0));
-	// kprintf("%i\n", v.data[0]);
-	//
-	// VecInt_free(&v);
+	TRY
+		VecInt v;
+		VecInt_init(&v); reg_clean(VecInt_cleanup, &v);
 
+		for (int i = 0; i < 10; i++) {
+			VecInt_push(&v, i);
+		}
+
+		RANGE_FOR(v, i) {
+			kprintf("%i\n", VecInt_at(&v, i));
+		}
+
+		kprintf("%i\n", VecInt_at(&v, 0));
+		kprintf("%i\n", v.data[0]);
+	CATCH(e)
+		kprintf("%e\n", &e);
+	END_TRY
+
+	pauses(5);
 
 	TRY
 		string_t s = str_init(0); reg_clean(str_cleanup, &s);			// make string (reg_clean will destroy s
@@ -109,7 +113,7 @@ void kmain()
 		kprintf("\n%S, %d\n", &s, str_size(&s));
 
 	CATCH(e)
-		kprintf("e: %d\n", e);
+		kprintf("e: %d\n", &e);
 	END_TRY;
 
 
@@ -122,20 +126,16 @@ void kmain()
 		"pong", "sl", "calc"
 	};
 
-	TRY {
+	TRY
 		shell(programs, program_names, SIZE(programs));
-	} CATCH(e) {
-		kprintf("Uncaught exception happened in SHELL or in running program, with exception %e\n", e);
+	CATCH(e)
+		kprintf("Uncaught exception happened in SHELL or in running program, with exception \n%e\n", &e);
 		kprintf("Unexpected state, waiting and panicing...");
 
-		uint64_t time = millis();
-
-		while (millis() - time < 5000) {
-			__asm__ volatile("hlt");
-		}
+		pauses(5);
 
 		kpanic();
-	} END_TRY;
+	END_TRY;
 
 	// ========== ERROR LABELS ==========
 	kmalloc_error:
