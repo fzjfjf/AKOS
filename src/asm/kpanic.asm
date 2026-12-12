@@ -12,7 +12,7 @@ kpanic:
 	mov [last_eip], esp
 
 	; set up new stack on safe location
-	mov esp, 0x90000
+	mov esp, 0x900000
 
 	; disable interrupts
 	cli

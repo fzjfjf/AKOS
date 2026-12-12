@@ -23,6 +23,9 @@ __attribute__((noreturn, noinline))
 void THROW(int code);
 
 // DON'T MAKE ANOTHER SCOPE AFTER TRY, reg_clean WILL NOT WORK!
+// TRY/CATCH rules (for now):
+//  - never use return, break or goto to leave a TRY block, exc_top would dangle
+//  - never THROW from an IRQ handler (no iret/EOI)
 #define TRY \
 { \
 	ExcFrame _f; \
@@ -32,6 +35,9 @@ void THROW(int code);
 	if (__builtin_setjmp(_f.buf) == 0) {
 
 // DON'T MAKE ANOTHER SCOPE AFTER CATCH, reg_clean WILL NOT WORK!
+// TRY/CATCH rules (for now):
+//  - never use return, break or goto to leave a TRY block, exc_top would dangle
+//  - never THROW from an IRQ handler (no iret/EOI)
 #define CATCH(var) \
 		cleanup_run(&_f); \
 		exc_top = _f.prev; \

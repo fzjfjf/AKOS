@@ -44,7 +44,8 @@ typedef struct {
 // =====================================================================================================================
 // MEMORY
 // =====================================================================================================================
-void kfree(void *p);												// POINTER MUST COME FROM KMALLOC
+int kfree(void *p);			// Returns on non-kmalloc or malformed kmalloc pointer
+void kfree_s(void *p);		// Throws on non-kmalloc or malformed kmalloc pointer
 void* kmalloc(size_t size) __attribute__((malloc));
 void* krealloc(void* ptr, size_t size) __attribute__((alloc_size(2)));
 void kmem_zero(address8 start, address8 end);
@@ -105,6 +106,9 @@ typedef enum : int {
 	STD_BAD_STRING,
 	STD_INTEGER_OVERFLOW,
 	STD_OUT_OF_MEMORY,
+	STD_BAD_REFERENCE,
+	STD_BAD_PTR,
+	STD_NON_KMALLOC_PTR,
 
 	_STD_END = (1 << 9) - 1,			// NOLINT
 

@@ -90,7 +90,7 @@ protected:
     	mov word [0xb8000], 0x0f36
         ;
 
-	mov esp, 0x90000
+	mov esp, 0x900000
 	mov ebp, esp
 	
 	; all code above this comment MUST NOT BE TOUCHED!!!!!

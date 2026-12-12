@@ -210,6 +210,12 @@ void pong(int argc, char *argv[])
 
 	bool ai = false;
 
+	if (argc == 2) {
+		if (kstrcmp(argv[1], "ai")) {
+			ai = true;
+		}
+	}
+
 	kclear_vga_buffer();		// clear screen again
 
 	// draw paddles
@@ -284,7 +290,7 @@ void pong(int argc, char *argv[])
 					ball.moving_right = false;
 					break;
 				case MISSED_PADDLE:
-					if (ball.x < 10) {
+					if (ball.x <= 10) {
 						// left side lost
 						score.right++;
 					} else {
@@ -292,10 +298,14 @@ void pong(int argc, char *argv[])
 					}
 
 					draw_char(ball.x, ball.y, ' ', ball.color);
-					draw_char(0, 0, score.left + 0x30, VGA_WHITE_ON_BLACK);
-					draw_char(79, 0, score.right + 0x30, VGA_WHITE_ON_BLACK);
+					// draw_char(0, 0, (char)score.left + '0', VGA_WHITE_ON_BLACK);
+					// draw_char(79, 0, score.right + '0', VGA_WHITE_ON_BLACK);
 
+					// dont touch temp, reset_to_default touches score but i am too  lazy to change reset_to_default
+					PONG_scores_t temp = score;
 					reset_to_default();
+					score = temp;
+
 					kclear_vga_buffer();
 					draw_paddle(left_paddle.x, left_paddle.y, left_paddle.color);
 					draw_paddle(right_paddle.x, right_paddle.y, right_paddle.color);
@@ -320,18 +330,20 @@ void pong(int argc, char *argv[])
 			if (score.right == 10) {
 				kclear_vga_buffer();
 				kprint("RIGHT WON\n!");
-				for (int i = 0; i < 10000000; i++) {
+				for (uint64_t i = millis(); millis() - i < 5000;) {
 					kdo_nothing();
 				}
 				delay = 250;
+				kclear_vga_buffer();
 				return;
 			} else if (score.left == 10) {
 				kclear_vga_buffer();
 				kprint("LEFT WON!\n");
-				for (int i = 0; i < 10000000; i++) {
+				for (uint64_t i = millis(); millis() - i < 5000;) {
 					kdo_nothing();
 				}
 				delay = 250;
+				kclear_vga_buffer();
 				return;
 			}
 
