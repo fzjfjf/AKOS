@@ -9,4 +9,4 @@ obj/
 *cache*
 qemu.log
 .cache
-.clang-format
+
