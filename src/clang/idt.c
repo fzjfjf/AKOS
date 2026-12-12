@@ -3,9 +3,9 @@
 
 
 #define PIC1_COMMAND 0x20
-#define PIC1_DATA    0x21
+#define PIC1_DATA 0x21
 #define PIC2_COMMAND 0xA0
-#define PIC2_DATA    0xA1
+#define PIC2_DATA 0xA1
 
 
 extern void pit_isr();
@@ -31,7 +31,8 @@ idt_entry_t idt[256];
 
 void pit_init(uint32_t frequency);
 
-void pic_remap() {
+void pic_remap()
+{
 	// 1. ICW1: Inicijalizacija, traži ICW4
 	outb(PIC1_COMMAND, 0x11);
 	outb(PIC2_COMMAND, 0x11);
@@ -57,9 +58,9 @@ void idt_set(uint8_t n, uint32_t handler);
 
 void set_needed_handlers()
 {
-	idt_set(32, (uint32_t)(uintptr_t)pit_isr);
-	idt_set(13, (uint32_t)(uintptr_t)gpf_isr);
-	idt_set(33, (uint32_t)(uintptr_t)keyboard_isr);
+	idt_set(32, (uint32_t) (uintptr_t) pit_isr);
+	idt_set(13, (uint32_t) (uintptr_t) gpf_isr);
+	idt_set(33, (uint32_t) (uintptr_t) keyboard_isr);
 }
 
 
@@ -68,14 +69,14 @@ void load_idt()
 	set_needed_handlers();
 
 	idt_ptr_t idt_ptr = {
-		.limit = sizeof(idt) - 1,
-		.base = (uint32_t)(uintptr_t)idt,
+			.limit = sizeof(idt) - 1,
+			.base = (uint32_t) (uintptr_t) idt,
 	};
-	__asm__ volatile ("lidt %0" :: "m"(idt_ptr));
+	__asm__ volatile("lidt %0" ::"m"(idt_ptr));
 
 	pic_remap();
 
-	__asm__ volatile ("sti");
+	__asm__ volatile("sti");
 
 	pit_init(1193);
 }
@@ -90,19 +91,13 @@ void idt_set(uint8_t n, uint32_t handler)
 }
 
 uint64_t ticks;
-void pit_handler()
-{
-	ticks++;
-}
+void pit_handler() { ticks++; }
 
-void gpf_handler()
-{
-	kpanic();
-}
+void gpf_handler() { kpanic(); }
 
 // ================== PIT ===================
 #define PIT_CHANNEL0 0x40
-#define PIT_COMMAND  0x43
+#define PIT_COMMAND 0x43
 #define PIT_FREQUENCY 1193182
 
 void pit_init(uint32_t frequency)

@@ -1,38 +1,37 @@
 #include "../../clangh/utilities/utilities.h"
 
-#include "idt.h"
 #include "../../clangh/stdlib/kstdlib.h"
+#include "idt.h"
 
 void sl(int argc, char **argv)
 {
 	kclear_vga_buffer();
 
-	static char voz[2001] =
-"                                                                                "
-"                                                                                "
-"                                                                                "
-"                                                                                "
-"                                                                                "
-"                                                                                "
-"                                                                                "
-"      ====        ________                ___________                           "
-"  _D _|  |_______/        \\__I_I_____===__|_________|                          "
-"   |(_)---  |   H\\________/ |   |        =|___ ___|                            "
-"   /     |  |   H  |  |     |   |         ||_| |_||                             "
-"  |      |  |   H  |__--------------------| [___] |                             "
-"  | ________|___H__/__|_____/[][]~\\_______|       |                            "
-"  |/ |   |-----------I_____I [][] []  D   |=======|__                           "
-"__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Pl__|___________                      "
-" |/-=|___|=    ||    ||    ||    |_____/~\\___/                                 "
-"  \\_/      \\_O=====O=====O=====O_/      \\_/                                  "
-"                                                                                "
-"                                                                                "
-"                                                                                "
-"                                                                                "
-"                                                                                "
-"                                                                                "
-"                                                                                "
-"                                                                                ";
+	static char voz[2001] = "                                                                                "
+							"                                                                                "
+							"                                                                                "
+							"                                                                                "
+							"                                                                                "
+							"                                                                                "
+							"                                                                                "
+							"      ====        ________                ___________                           "
+							"  _D _|  |_______/        \\__I_I_____===__|_________|                          "
+							"   |(_)---  |   H\\________/ |   |        =|___ ___|                            "
+							"   /     |  |   H  |  |     |   |         ||_| |_||                             "
+							"  |      |  |   H  |__--------------------| [___] |                             "
+							"  | ________|___H__/__|_____/[][]~\\_______|       |                            "
+							"  |/ |   |-----------I_____I [][] []  D   |=======|__                           "
+							"__/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Pl__|___________                      "
+							" |/-=|___|=    ||    ||    ||    |_____/~\\___/                                 "
+							"  \\_/      \\_O=====O=====O=====O_/      \\_/                                  "
+							"                                                                                "
+							"                                                                                "
+							"                                                                                "
+							"                                                                                "
+							"                                                                                "
+							"                                                                                "
+							"                                                                                "
+							"                                                                                ";
 
 	// address8 vga = (address8)VGA_ADDRESS;
 	//
@@ -47,27 +46,21 @@ void sl(int argc, char **argv)
 	kprint(voz);
 
 
-	while (1) {		// NOLINT
-		__asm__ volatile ("hlt");
+	while (1) { // NOLINT
+		__asm__ volatile("hlt");
 	}
 }
 
 
-void zemo(int argc, char *argv[])
-{
-	kprint("Zemo, KONJSKI KURAC\n");
-}
+void zemo(int argc, char *argv[]) { kprint("Zemo, KONJSKI KURAC\n"); }
 
 void pause(uint64_t ms)
 {
 	uint64_t t = millis();
 
 	while (millis() - t < ms) {
-		asm volatile ("hlt");
+		asm volatile("hlt");
 	}
 }
 
-void pauses(int s)
-{
-	pause(s * 1000);
-}
+void pauses(int s) { pause(s * 1000); }
