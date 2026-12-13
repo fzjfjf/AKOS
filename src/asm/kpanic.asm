@@ -89,7 +89,7 @@ kpanic:
     mov esi, [last_esp]
     mov ecx, 0
 
-stack_loop:
+	stack_loop:
     cmp ecx, 16
     jge stack_loop_end
 
@@ -103,7 +103,13 @@ stack_loop:
     mov byte [col], 42
     jmp stack_loop
 
-stack_loop_end:
+	stack_loop_end:
+
+	mov byte [row], 20
+	mov byte [col], 0
+
+	mov eax, [0x800]
+	call print_str
 
 
 	halt_loop:

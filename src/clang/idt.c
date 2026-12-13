@@ -1,6 +1,9 @@
 #include <idt.h>
 #include <stdint.h>
 
+#include "kstdlib.h"
+#include "utilities.h"
+
 
 #define PIC1_COMMAND 0x20
 #define PIC1_DATA 0x21
@@ -12,7 +15,6 @@ extern void pit_isr();
 extern void gpf_isr();
 extern void keyboard_isr();
 extern void outb(uint16_t port, uint8_t data);
-extern void kpanic();
 
 typedef struct {
 	uint16_t offset_low;
@@ -90,8 +92,23 @@ void idt_set(uint8_t n, uint32_t handler)
 	idt[n].offset_high = (handler >> 16) & 0xFFFF;
 }
 
-uint64_t ticks;
-void pit_handler() { ticks++; }
+volatile uint64_t ticks;
+extern volatile uint32_t signature;
+#define KERNEL_SIG 0x004b4100
+#define stack_min 0x100000
+char *pit_msg = "CORRUPTED KERNEL SIGNATURE";
+
+void pit_handler()
+{
+	ticks++;
+
+	if (signature != KERNEL_SIG) {
+		POKE_PTR(pit_msg);
+		kpanic();
+	}
+
+
+}
 
 void gpf_handler() { kpanic(); }
 

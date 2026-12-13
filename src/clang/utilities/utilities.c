@@ -63,3 +63,14 @@ void pause(uint64_t ms)
 }
 
 void pauses(int s) { pause(s * 1000); }
+
+void stack_breaker()
+{
+	__attribute__((unused)) int arr[100000000];
+	__attribute__((unused)) int arr1[100000000];
+	__attribute__((unused)) int arr2[100000000];
+	__attribute__((unused)) int arr3[100000000];
+	__attribute__((unused)) int arr4[100000000];
+	__attribute__((unused)) int arr5[100000000];
+	__attribute__((unused)) int arr6[100000000];
+}

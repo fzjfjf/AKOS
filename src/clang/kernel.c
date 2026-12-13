@@ -1,18 +1,18 @@
 #define INCLUDE_COLORS_AUTO
+#include <kstdlib.h>
+#undef INCLUDE_COLORS_AUTO
+
 #include <calc.h>
 #include <idt.h>
-#include <kstdlib.h>
 #include <pong.h>
 #include <shell.h>
 #include <utilities/utilities.h>
 // #include <vector.h>
 #include <keyboard.h>
-
 #include <string.h>
-#include "exceptions.h"
+#include <exceptions.h>
 
 extern VGA_t vga_args;
-extern void kpanic();
 
 // DEFINE_VECTOR(int, VecInt);
 

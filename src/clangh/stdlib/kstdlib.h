@@ -4,7 +4,6 @@
 #include <stdint.h>
 
 #include <klimits.h>
-#include <range_for.h>
 
 #ifdef INCLUDE_COLORS_AUTO
 #include <vga_colors.h>
@@ -110,7 +109,7 @@ typedef enum : int {
 	STD_BAD_PTR,
 	STD_NON_KMALLOC_PTR,
 
-	_STD_END = (1 << 9) - 1, // NOLINT
+	_STD_END = (1 << 9) - 1,
 
 	STR_FAILED_INIT,
 	STR_INVALID_REFERENCE,
@@ -118,7 +117,7 @@ typedef enum : int {
 	STR_INVALID_INDEX,
 	STR_RESIZE_TOO_SMALL,
 
-	_STR_END = _STD_END + 128, // NOLINT
+	_STR_END = _STD_END + 128,
 
 	VEC_INVALID_REFERENCE,
 	VEC_INVALID_INDEX,
@@ -128,8 +127,8 @@ typedef enum : int {
 	VEC_CAPACITY_OVERFLOW,
 	VEC_INVALID_COMPARATOR,
 
-	_VEC_END = _STR_END + 128, // NOLINT
+	_VEC_END = _STR_END + 128,
 
-	_START_APPLICATION_CODES = INT_MIN, // NOLINT
-	_END_APPLICATION_CODES = -1, // NOLINT
+	_START_APPLICATION_CODES = INT_MIN,
+	_END_APPLICATION_CODES = -1,
 } exception_codes_e;

@@ -2,23 +2,29 @@
 #include <exceptions.h>
 #include <kstdlib.h>
 
+#include "utilities.h"
+
 #ifdef __CLION_IDE__
 void __builtin_longjmp(void **buf, int val);
 #endif
 
-__attribute__((noreturn)) extern void kpanic();
-
 ExcFrame *exc_top = NULL;
+
+char *name12 = "MEM_ALLOC_FAIL";
+char *name13 = "INVALID CLEANUP FN OR EXC_TOP NOT EXISTING";
 
 void reg_clean(void (*destroy)(void *), void *arg)
 {
-	if (!exc_top || !destroy)
+	if (!exc_top || !destroy) {
+		POKE_PTR(name13);
 		kpanic();
+	}
 
 	Cleanup *c = kmalloc_s(sizeof(Cleanup));
-	if (!c)
+	if (!c) {
+		POKE_PTR(name12);
 		kpanic();
-
+	}
 	c->destroy = destroy;
 	c->arg = arg;
 	c->prev = exc_top->cleanup_top;
@@ -37,10 +43,13 @@ void cleanup_run(ExcFrame *frame)
 	}
 }
 
+char *name10 = "THROW HAS NO EXCEPTION STACK";
 void throw_(ErrorInfo code)
 {
-	if (!exc_top)
+	if (!exc_top) {
+		POKE_PTR(name10);
 		kpanic();
+	}
 
 	exc_top->code = code;
 	cleanup_run(exc_top);

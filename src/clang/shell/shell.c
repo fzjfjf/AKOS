@@ -4,10 +4,13 @@
 #include <shell.h>
 #include <vector.h>
 
-extern void kpanic();
+#include "utilities.h"
 
 typedef char *CPTR;
 DEFINE_VECTOR(CPTR, StrVec);
+
+char *name = "DEBUG_PANIC CALL";
+char *name2 = "DEBUG_CORRUPT_STACK_AND_PANIC CALL";
 
 void dispatcher(char *command, int index, char *help_message[], // for built in commands
 				program_t programs[], char *names[], size_t count) // for programs passed from kernel
@@ -36,6 +39,7 @@ void dispatcher(char *command, int index, char *help_message[], // for built in 
 	} else if (kstrcmp_ws(command, "reboot") == true) {
 		reboot(0x83da89ff341ace34ULL);
 	} else if (kstrcmp_ws(command, "debugpanic") == true) {
+		POKE_PTR(name);
 		kpanic();
 	} else if (kstrcmp_ws(command, "debugtestgpf") == true) {
 		__asm__ volatile("int $13");
@@ -49,7 +53,10 @@ void dispatcher(char *command, int index, char *help_message[], // for built in 
 			__asm__ volatile("pop %eax");
 		for (int i = 0; i < 100; i++)
 			__asm__ volatile("push $0xffffffff");
+		POKE_PTR(name2);
 		kpanic();
+	} else if (kstrcmp_ws(command, "debugbreakstack")) {
+		while (1) {__asm__ volatile("push $0xffffffff"); kprintf("a"); }
 	} else if (kstrcmp_ws(command, "debugthrow") == true) {
 		TRY
 			THROW(SUCCESS)
