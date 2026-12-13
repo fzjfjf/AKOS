@@ -508,7 +508,7 @@ int kprintf(const char *format, ...)
 					break;
 				}
 				case 'e': {
-					ErrorInfo* err = va_arg(args, ErrorInfo*);
+					ErrorInfo *err = va_arg(args, ErrorInfo *);
 
 					kprintf("[code: %x, msg: %s, fn: %s, line: %d]", err->code, err->msg, err->fn, err->line);
 					break;

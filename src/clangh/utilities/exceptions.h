@@ -28,12 +28,12 @@ extern ExcFrame *exc_top;
 void reg_clean(void (*destroy)(void *), void *arg);
 void cleanup_run(ExcFrame *frame);
 
-#define THROW(errcode) \
-	throw_((ErrorInfo){ \
-		.code = errcode, \
-		.msg = get_err_msg(errcode), \
-		.fn = __func__, \
-		.line = __LINE__, \
+#define THROW(errcode)                                                                                                 \
+	throw_((ErrorInfo) {                                                                                               \
+			.code = errcode,                                                                                           \
+			.msg = get_err_msg(errcode),                                                                               \
+			.fn = __func__,                                                                                            \
+			.line = __LINE__,                                                                                          \
 	});
 
 __attribute__((noreturn, noinline)) void throw_(ErrorInfo code);

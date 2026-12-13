@@ -51,10 +51,7 @@ void dispatcher(char *command, int index, char *help_message[], // for built in 
 			__asm__ volatile("push $0xffffffff");
 		kpanic();
 	} else if (kstrcmp_ws(command, "debugthrow") == true) {
-		TRY
-			THROW(SUCCESS)
-		CATCH(e)
-			kprintf("%e\n", &e);
+		TRY THROW(SUCCESS) CATCH(e) kprintf("%e\n", &e);
 		END_TRY
 	} else if (index == 1) {
 
