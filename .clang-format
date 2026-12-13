@@ -61,4 +61,12 @@ Macros:
   - CATCH(x)=} else {
   - END_TRY=}
 IndentGotoLabels: false
+ForEachMacros:
+  - RANGE_FOR
+  - RANGE_FOR_REVERSE
+  - RANGE_FOR_REVERSE_ARRAY
+  - RANGE_FOR_ARRAY
+  - RANGE_FOR_FROM
+  - RANGE_FOR_ARRAY_FROM
+Cpp11BracedListStyle: false
 ...

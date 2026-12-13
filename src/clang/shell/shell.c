@@ -133,13 +133,18 @@ label:
 
 void shell(program_t programs[], char *names[], size_t count)
 {
-	char command[128] = {0};
+	char command[128] = { 0 };
 	unsigned char c = ' ';
 	int index = 0;
-	char text[2] = {0};
+	char text[2] = { 0 };
 
-	char *help_message[] = {"CLS - Clear the screen\n", "UNAME - Show version number\n", "HELP - Show help message\n",
-							"REBOOT - Reboot PC\n", NULL};
+	char *help_message[] = {
+		"CLS - Clear the screen\n",
+		"UNAME - Show version number\n",
+		"HELP - Show help message\n",
+		"REBOOT - Reboot PC\n",
+		NULL,
+	};
 
 	kprint("> ");
 

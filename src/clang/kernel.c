@@ -108,7 +108,8 @@ void kmain()
 		str_append(&s, "Hello world!");
 		kprintf("\n%S\n", &s);
 
-		RANGE_FOR(s, i) kprintf("Char at %d: %c\n", i, str_at(&s, i));
+		RANGE_FOR (s, i)
+			kprintf("Char at %d: %c\n", i, str_at(&s, i));
 
 		str_insert_at(&s, 4, "TEST");
 		kprintf("\n%S, %d\n", &s, str_size(&s));
@@ -120,8 +121,16 @@ void kmain()
 
 	// ========== SHELL ==========
 	// start shell
-	program_t programs[] = {pong, sl, calc};
-	char *program_names[] = {"pong", "sl", "calc"};
+	program_t programs[] = {
+		pong,
+		sl,
+		calc,
+	};
+	char *program_names[] = {
+		"pong",
+		"sl",
+		"calc",
+	};
 
 	TRY
 		shell(programs, program_names, SIZE(programs));
