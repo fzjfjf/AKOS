@@ -1,5 +1,7 @@
 #include "../../clangh/utilities/utilities.h"
+
 #include "../../clangh/stdlib/kstdlib.h"
+#include "idt.h"
 
 void sl(int argc, char **argv)
 {
@@ -51,3 +53,16 @@ void sl(int argc, char **argv)
 
 
 void zemo(int argc, char *argv[]) { kprint("Zemo, KONJSKI KURAC\n"); }
+
+void pause(uint64_t ms)
+{
+	uint64_t t = millis();
+	while (millis() - t < ms) {
+		asm volatile("hlt");
+	}
+}
+
+void pauses(int s)
+{
+	pause(s * 1000);
+}

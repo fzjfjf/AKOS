@@ -101,19 +101,20 @@ void kmain()
 	// VecInt_free(&v);
 
 
-	TRY string_t s = str_init(0);
-	reg_clean(str_cleanup, &s); // make string (reg_clean will destroy s
-								// automatically on end of TRY)
-	str_append(&s, "Hello world!");
-	kprintf("\n%S\n", &s);
+	TRY
+		string_t s = str_init(0);
+		reg_clean(str_cleanup, &s); // make string (reg_clean will destroy s
+									// automatically on end of TRY)
+		str_append(&s, "Hello world!");
+		kprintf("\n%S\n", &s);
 
-	RANGE_FOR(s, i) kprintf("Char at %d: %c\n", i, str_at(&s, i));
+		RANGE_FOR(s, i) kprintf("Char at %d: %c\n", i, str_at(&s, i));
 
-	str_insert_at(&s, 4, "TEST");
-	kprintf("\n%S, %d\n", &s, str_size(&s));
+		str_insert_at(&s, 4, "TEST");
+		kprintf("\n%S, %d\n", &s, str_size(&s));
 
 	CATCH(e)
-	kprintf("e: %d\n", e);
+		kprintf("e: %d\n", e);
 	END_TRY;
 
 
@@ -122,23 +123,20 @@ void kmain()
 	program_t programs[] = {pong, sl, calc};
 	char *program_names[] = {"pong", "sl", "calc"};
 
-	TRY { shell(programs, program_names, SIZE(programs)); }
+	TRY
+		shell(programs, program_names, SIZE(programs));
 	CATCH(e)
-	{
+
 		kprintf("Uncaught exception happened in SHELL or in running program, with exception %e\n", e);
 		kprintf("Unexpected state, waiting and panicing...");
 
-		uint64_t time = millis();
-
-		while (millis() - time < 5000) {
-			__asm__ volatile("hlt");
-		}
+		pauses(5);
 
 		kpanic();
-	}
-	END_TRY;
 
-// ========== ERROR LABELS ==========
+	END_TRY
+
+	// ========== ERROR LABELS ==========
 kmalloc_error:
 	vga_args.color = VGA_RED_ON_WHITE;
 	kprint("\r[FAILED] kmalloc DOESN'T WORK, HALTING\n");
