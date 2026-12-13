@@ -1,10 +1,10 @@
 #define INCLUDE_COLORS_AUTO
-#include <kstdlib.h>
-#include <shell.h>
-#include <pong.h>
-#include <utilities/utilities.h>
-#include <idt.h>
 #include <calc.h>
+#include <idt.h>
+#include <kstdlib.h>
+#include <pong.h>
+#include <shell.h>
+#include <utilities/utilities.h>
 // #include <vector.h>
 #include <keyboard.h>
 
@@ -19,8 +19,10 @@ extern void kpanic();
 void print_OK(char *s, bool r)
 {
 	vga_args.color = VGA_WHITE_ON_BLACK;
-	if (r) kprint("\r[");
-	else kprint("[");
+	if (r)
+		kprint("\r[");
+	else
+		kprint("[");
 	vga_args.color = VGA_LIGHT_GREEN_ON_BLACK;
 	kprint("OK");
 	vga_args.color = VGA_WHITE_ON_BLACK;
@@ -40,8 +42,8 @@ void kmain()
 		// THIS PART HAS TO BE LIKE THIS, DO NOT CHANGE OR QUESTION
 		// explanation: this is to change the first [OK] to green
 		// initializer.asm should NOT BE changed EXCEPT in case of error
-		*(address8)(VGA_ADDRESS + 3) = VGA_LIGHT_GREEN_ON_BLACK;
-		*(address8)(VGA_ADDRESS + 5) = VGA_LIGHT_GREEN_ON_BLACK;
+		*(address8) (VGA_ADDRESS + 3) = VGA_LIGHT_GREEN_ON_BLACK;
+		*(address8) (VGA_ADDRESS + 5) = VGA_LIGHT_GREEN_ON_BLACK;
 	}
 
 	// Initialize heap to zero
@@ -55,12 +57,14 @@ void kmain()
 	kprint("[TEST] Testing kmalloc...");
 
 	char *test = kmalloc(128);
-	if (test == NULL) goto kmalloc_error;
+	if (test == NULL)
+		goto kmalloc_error;
 
 	*test = 'A';
 	kfree(test);
 	test = kmalloc(128);
-	if (test == NULL || *test == 'A') goto kmalloc_error;
+	if (test == NULL || *test == 'A')
+		goto kmalloc_error;
 	kfree(test);
 	print_OK("kmalloc WORKS              \n", true);
 
@@ -97,34 +101,30 @@ void kmain()
 	// VecInt_free(&v);
 
 
-	TRY
-		string_t s = str_init(0); reg_clean(str_cleanup, &s);			// make string (reg_clean will destroy s
-																		// automatically on end of TRY)
-		str_append(&s, "Hello world!");
-		kprintf("\n%S\n", &s);
+	TRY string_t s = str_init(0);
+	reg_clean(str_cleanup, &s); // make string (reg_clean will destroy s
+								// automatically on end of TRY)
+	str_append(&s, "Hello world!");
+	kprintf("\n%S\n", &s);
 
-		RANGE_FOR(s, i) kprintf("Char at %d: %c\n", i, str_at(&s, i));
+	RANGE_FOR(s, i) kprintf("Char at %d: %c\n", i, str_at(&s, i));
 
-		str_insert_at(&s, 4, "TEST");
-		kprintf("\n%S, %d\n", &s, str_size(&s));
+	str_insert_at(&s, 4, "TEST");
+	kprintf("\n%S, %d\n", &s, str_size(&s));
 
 	CATCH(e)
-		kprintf("e: %d\n", e);
+	kprintf("e: %d\n", e);
 	END_TRY;
 
 
 	// ========== SHELL ==========
 	// start shell
-	program_t programs[] = {
-		pong, sl, calc
-	};
-	char *program_names[] = {
-		"pong", "sl", "calc"
-	};
+	program_t programs[] = {pong, sl, calc};
+	char *program_names[] = {"pong", "sl", "calc"};
 
-	TRY {
-		shell(programs, program_names, SIZE(programs));
-	} CATCH(e) {
+	TRY { shell(programs, program_names, SIZE(programs)); }
+	CATCH(e)
+	{
 		kprintf("Uncaught exception happened in SHELL or in running program, with exception %e\n", e);
 		kprintf("Unexpected state, waiting and panicing...");
 
@@ -135,19 +135,19 @@ void kmain()
 		}
 
 		kpanic();
-	} END_TRY;
+	}
+	END_TRY;
 
-	// ========== ERROR LABELS ==========
-	kmalloc_error:
+// ========== ERROR LABELS ==========
+kmalloc_error:
 	vga_args.color = VGA_RED_ON_WHITE;
 	kprint("\r[FAILED] kmalloc DOESN'T WORK, HALTING\n");
 	goto stop;
 
 
-
-	// end
-	stop:
-	while (1) {			// NOLINT
-			__asm__ volatile("hlt");
+// end
+stop:
+	while (1) { // NOLINT
+		__asm__ volatile("hlt");
 	}
 }
