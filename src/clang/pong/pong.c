@@ -1,15 +1,19 @@
 #define INCLUDE_COLORS_AUTO
 // ======== INCLUDES ========
-#include <idt.h>
-#include <keyboard.h>
-#include <kstdlib.h>
 #include <pong.h>
+#include <kstdlib.h>
+#include <keyboard.h>
+#include <idt.h>
 
 // ======== DEFINES AND ENUMS ========
 #define MAX_Y 24
 extern uint8_t inb(uint16_t port);
-enum { UP, DOWN };
-enum { HIT_LEFT_PADDLE, HIT_RIGHT_PADDLE, NO_HIT, MISSED_PADDLE, HIT_CEIL_OR_FLOOR, CORNER_EDGE_CASE, OUT_OF_BOUNDS };
+enum {
+	UP, DOWN
+};
+enum {
+	HIT_LEFT_PADDLE, HIT_RIGHT_PADDLE, NO_HIT, MISSED_PADDLE, HIT_CEIL_OR_FLOOR, CORNER_EDGE_CASE, OUT_OF_BOUNDS
+};
 
 // ======== VARIABLE DEFINITIONS ========
 typedef struct {
@@ -34,33 +38,38 @@ typedef struct {
 
 // ======== VARIABLE DECLARATIONS ========
 VGA_t vga_pong_args = {
-		.vga = (address8) VGA_ADDRESS,
-		.line_number = 0,
-		.column_number = 0,
-		.color = VGA_BLACK_ON_BLACK,
-		.remove_line_below = true,
+	.vga = (address8)VGA_ADDRESS,
+	.line_number = 0,
+	.column_number = 0,
+	.color = VGA_BLACK_ON_BLACK,
+	.remove_line_below = true,
 };
 
-PONG_paddle_t left_paddle = {.color = VGA_WHITE_ON_BLACK, .len = 5, .y = 9, .x = 2};
+PONG_paddle_t left_paddle = {
+	.color = VGA_WHITE_ON_BLACK,
+	.len = 5,
+	.y = 9,
+	.x = 2
+};
 
 PONG_paddle_t right_paddle = {
-		.color = VGA_WHITE_ON_BLACK,
-		.len = 5,
-		.y = 9,
-		.x = 77,
+	.color = VGA_WHITE_ON_BLACK,
+	.len = 5,
+	.y = 9,
+	.x = 77,
 };
 
 PONG_ball_t ball = {
-		.color = VGA_WHITE_ON_BLACK,
-		.x = 40,
-		.y = 9,
-		.moving_right = true,
-		.moving_up = true,
+	.color = VGA_WHITE_ON_BLACK,
+	.x = 40,
+	.y = 9,
+	.moving_right = true,
+	.moving_up = true,
 };
 
 PONG_scores_t score = {
-		.right = 0,
-		.left = 0,
+	.right = 0,
+	.left = 0,
 };
 
 // ======== FUNCTION DECLARATIONS ========
@@ -70,7 +79,7 @@ void reset_to_default()
 	vga_pong_args.line_number = 0;
 	vga_pong_args.column_number = 0;
 	vga_pong_args.remove_line_below = true;
-	vga_pong_args.vga = (address8) VGA_ADDRESS;
+	vga_pong_args.vga = (address8)VGA_ADDRESS;
 
 	ball.x = 40;
 	ball.y = 9;
@@ -87,7 +96,7 @@ void reset_to_default()
 void draw_char(int x, int y, uchar c, int color)
 {
 	// draws a character to the screen using the formula
-	address8 vgap = (address8) (VGA_ADDRESS + (y * 80 + x) * 2);
+	address8 vgap = (address8)(VGA_ADDRESS + (y * 80 + x) * 2);
 	*vgap = c;
 	*(vgap + 1) = color;
 }
@@ -96,21 +105,20 @@ void draw_paddle(int x, int y, int color)
 {
 	// calls draw_char repeatedly to draw the paddle
 	for (int i = 0; i < 5; i++) {
-		if (y + i > 24)
-			continue;
+		if (y + i> 24) continue;
 		draw_char(x, y + i, 0xDB, color);
 	}
 }
 
 void move_paddle(PONG_paddle_t *paddle, int direction)
 {
-	if (paddle->y >= 0) { // make sure we are not writing to random memory
-		if (direction == UP && paddle->y > 0) { // make sure y pos doesnt go negative since we subtact
+	if (paddle->y >= 0) {		// make sure we are not writing to random memory
+		if (direction == UP && paddle->y > 0) {		// make sure y pos doesnt go negative since we subtact
 			paddle->y--;
 			draw_paddle(paddle->x, paddle->y, paddle->color);
-			draw_char(paddle->x, paddle->y + 5, ' ', VGA_BLACK_ON_BLACK); // erase the part of paddle that is not needed
-		} else if (direction == DOWN && paddle->y < MAX_Y - 4) { // make sure y pos doesnt go above 19,
-																 // since y is top most block of paddle
+			draw_char(paddle->x, paddle->y + 5, ' ', VGA_BLACK_ON_BLACK);		// erase the part of paddle that is not needed
+		} else if (direction == DOWN && paddle->y < MAX_Y - 4) {		// make sure y pos doesnt go above 19,
+																		// since y is top most block of paddle
 			paddle->y++;
 			draw_paddle(paddle->x, paddle->y, paddle->color);
 			draw_char(paddle->x, paddle->y - 1, ' ', VGA_BLACK_ON_BLACK);
@@ -120,7 +128,7 @@ void move_paddle(PONG_paddle_t *paddle, int direction)
 
 int check_collision()
 {
-	int return_value = NO_HIT; // store the return value here
+	int return_value = NO_HIT;		// store the return value here
 	// y values
 	int paddle_y = 0;
 	int ball_y = ball.y;
@@ -132,7 +140,9 @@ int check_collision()
 
 	// if ball is in these x, y positions (edge cases):
 	// (3, 0); (3, 24); (77, 0); (77, 24)
-	if ((ball.x == 3 && ball.y == 0) || (ball.x == 3 && ball.y == 24) || (ball.x == 76 && ball.y == 0) ||
+	if ((ball.x == 3 && ball.y == 0) ||
+		(ball.x == 3 && ball.y == 24) ||
+		(ball.x == 76 && ball.y == 0) ||
 		(ball.x == 76 && ball.y == 24)) {
 		return CORNER_EDGE_CASE;
 	}
@@ -149,53 +159,45 @@ int check_collision()
 	}
 
 	// if ball is in front of paddle, go to corresponding paddle
-	if (ball.x == 3)
-		goto left;
-	if (ball.x == 76)
-		goto right;
+	if (ball.x == 3) goto left;
+	if (ball.x == 76) goto right;
 	// else exit and say there is no collision
 	else {
 		return_value = NO_HIT;
 		goto exit;
 	}
 
-// check for left paddle
-left:
+	// check for left paddle
+	left:
 	paddle_y = left_paddle.y;
 	for (int i = 0; i < 5; i++) {
-		if (paddle_y + i == ball_y)
-			return_value = HIT_LEFT_PADDLE;
+		if (paddle_y + i == ball_y) return_value = HIT_LEFT_PADDLE;
 	}
-	goto exit; // prevent fall through
+	goto exit;		// prevent fall through
 
-// check for right paddle
-right:
+	// check for right paddle
+	right:
 	paddle_y = right_paddle.y;
 	for (int i = 0; i < 5; i++) {
-		if (paddle_y + i == ball_y)
-			return_value = HIT_RIGHT_PADDLE;
+		if (paddle_y + i == ball_y) return_value = HIT_RIGHT_PADDLE;
 	}
-	goto exit; // redundant but here for consistency, NOLINT to shut linter up
+	goto exit;		// redundant but here for consistency, NOLINT to shut linter up
 
-exit:
+	exit:
 	return return_value;
 }
 
 int move_ball()
 {
-	draw_char(ball.x, ball.y, ' ', ball.color); // remove ball from current position
+	draw_char(ball.x, ball.y, ' ', ball.color);		// remove ball from current position
 
 	// bunch of checks
-	if (ball.moving_right)
-		ball.x++;
-	if (!ball.moving_right)
-		ball.x--;
-	if (ball.moving_up)
-		ball.y--;
-	if (!ball.moving_up)
-		ball.y++;
+	if (ball.moving_right) ball.x++;
+	if (!ball.moving_right) ball.x--;
+	if (ball.moving_up) ball.y--;
+	if (!ball.moving_up) ball.y++;
 
-	draw_char(ball.x, ball.y, 0xdb, ball.color); // redraw ball
+	draw_char(ball.x, ball.y, 0xdb, ball.color);		// redraw ball
 
 	return 0;
 }
@@ -204,7 +206,7 @@ int move_ball()
 void pong(int argc, char *argv[])
 {
 	// TODO: rewrite from scratch. this is stupid. future me: rewriting currently.	future future me: rewritten
-	kclear_vga_buffer(); // clear screen
+	kclear_vga_buffer();		// clear screen
 
 	bool ai = false;
 
@@ -214,7 +216,7 @@ void pong(int argc, char *argv[])
 		}
 	}
 
-	kclear_vga_buffer(); // clear screen again
+	kclear_vga_buffer();		// clear screen again
 
 	// draw paddles
 	draw_paddle(right_paddle.x, right_paddle.y, right_paddle.color);
@@ -228,7 +230,7 @@ void pong(int argc, char *argv[])
 	int delay = 250;
 	int hit_pos = 0;
 
-	while (1) { // NOLINT
+	while (1) {		// NOLINT
 		// ======== GAME LOOP ========
 		char c = kgetchar_nb();
 		// check if key pressed is a key for moving
@@ -256,8 +258,7 @@ void pong(int argc, char *argv[])
 						move_paddle(&left_paddle, UP);
 					}
 
-					if (left_paddle.y > 19)
-						break;
+					if (left_paddle.y > 19) break;
 				}
 			}
 
@@ -323,7 +324,7 @@ void pong(int argc, char *argv[])
 				case OUT_OF_BOUNDS:
 					kprint("OUT OF BOUNDS, TO BE FIXED; HARD REBOOT PC NOW");
 					while (1) {
-						__asm__ volatile("hlt");
+						__asm__ volatile ("hlt");
 					}
 			}
 			if (score.right == 10) {
@@ -347,8 +348,7 @@ void pong(int argc, char *argv[])
 			}
 
 			tick = millis();
-			if (delay > 100)
-				delay--;
+			if (delay > 100) delay--;
 		}
 	}
 }

@@ -6,7 +6,8 @@
 void __builtin_longjmp(void **buf, int val);
 #endif
 
-__attribute__((noreturn)) extern void kpanic();
+__attribute__((noreturn))
+extern void kpanic();
 
 ExcFrame *exc_top = NULL;
 
@@ -37,7 +38,7 @@ void cleanup_run(ExcFrame *frame)
 	}
 }
 
-void THROW(ErrorInfo code)
+void THROW(int code)
 {
 	if (!exc_top)
 		kpanic();
