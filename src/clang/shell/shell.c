@@ -51,7 +51,10 @@ void dispatcher(char *command, int index, char *help_message[], // for built in 
 			__asm__ volatile("push $0xffffffff");
 		kpanic();
 	} else if (kstrcmp_ws(command, "debugthrow") == true) {
-		TRY THROW(SUCCESS) CATCH(e) kprintf("%e\n", &e);
+		TRY
+			THROW(SUCCESS)
+		CATCH(e)
+			kprintf("%e\n", &e);
 		END_TRY
 	} else if (index == 1) {
 
@@ -69,37 +72,41 @@ void dispatcher(char *command, int index, char *help_message[], // for built in 
 						*p++ = '\0'; // skip spaces and repalce them with NULL
 					if (*p == '\0')
 						break; // if we reached end
-					TRY { StrVec_push(&argv, p); }
-					CATCH(e) { goto error; }
+					TRY
+						StrVec_push(&argv, p);
+					CATCH(e)
+						goto error;
 					END_TRY /* push the pointer */
-							// if (!StrVec_push(&argv, p))
-							// 	goto error;
-							while (*p && *p != ' ') p++; // skip word (token)
+					// if (!StrVec_push(&argv, p))
+					// 	goto error;
+					while (*p && *p != ' ')
+						p++; // skip word (token)
 				}
 
-				TRY { StrVec_push(&argv, NULL); }
-				CATCH(e) { goto error; }
+				TRY
+					StrVec_push(&argv, NULL);
+				CATCH(e)
+					goto error;
 				END_TRY
 				// if (!StrVec_push(&argv, NULL)) goto error;				// stavljamo NULL na kraj
 
 				TRY
-				{
 					programs[i]((int) argv.size - 1, argv.data); // - 1 zbog NULL na kraju
-				}
-				CATCH(e) { kprintf("\nException occured during %s. Error code: %e\n", argv.data[0], e); }
+				CATCH(e)
+					kprintf("\nException occured during %s. Error code: %e\n", argv.data[0], e);
 				END_TRY
 
 				StrVec_free(&argv);
 				return;
 
 
-			error:
+error:
 				// =============================================================================================
 				kprint("MEMORY FAULT: ARGUMENT PARSING FAILED\n");
 				kprint("CONTINUE TO SHELL OR PANIC? (c or p): ");
 
 				char c;
-			label:
+label:
 				do {
 					c = kgetchar_nb();
 					if (!c)

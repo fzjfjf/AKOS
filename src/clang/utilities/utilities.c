@@ -62,7 +62,4 @@ void pause(uint64_t ms)
 	}
 }
 
-void pauses(int s)
-{
-	pause(s * 1000);
-}
+void pauses(int s) { pause(s * 1000); }

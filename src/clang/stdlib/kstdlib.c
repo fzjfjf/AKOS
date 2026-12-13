@@ -596,11 +596,11 @@ int kprintf(const char *format, ...)
 					break;
 				case 'f':
 				default:
-				stop:
+stop:
 					va_end(args);
 					THROW(STD_BAD_FORMAT);
 
-				string_err:
+string_err:
 					va_end(args);
 					THROW(STD_BAD_REFERENCE);
 			}
