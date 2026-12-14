@@ -11,10 +11,13 @@
 #include <keyboard.h>
 #include <string.h>
 #include <exceptions.h>
+#include <range_for.h>
 
 extern VGA_t vga_args;
 
 // DEFINE_VECTOR(int, VecInt);
+
+char *err_name = "UNEXPECTED EXITING OF SHELL";
 
 void print_OK(char *s, bool r)
 {
@@ -100,23 +103,26 @@ void kmain()
 	//
 	// VecInt_free(&v);
 
-
-	TRY
-		string_t s = str_init(0);
-		reg_clean(str_cleanup, &s); // make string (reg_clean will destroy s
-									// automatically on end of TRY)
-		str_append(&s, "Hello world!");
-		kprintf("\n%S\n", &s);
-
-		RANGE_FOR (s, i)
-			kprintf("Char at %d: %c\n", i, str_at(&s, i));
-
-		str_insert_at(&s, 4, "TEST");
-		kprintf("\n%S, %d\n", &s, str_size(&s));
-
-	CATCH(e)
-		kprintf("e: %d\n", e);
-	END_TRY;
+	//
+	// TRY
+	// 	string_t s = str_init(0);
+	// 	reg_clean(str_cleanup, &s); // make string (reg_clean will destroy s
+	// 								// automatically on end of TRY)
+	// 	str_append(&s, "Hello world!");
+	// 	kprintf("\n%S\n", &s);
+	//
+	// 	RANGE_FOR (s, i)
+	// 		kprintf("Char at %d: %c\n", i, str_at(&s, i));
+	//
+	// 	str_insert_at(&s, 4, "TEST");
+	// 	kprintf("\n%S, %d\n", &s, str_size(&s));
+	//
+	// 	THROW(SUCCESS);
+	//
+	// CATCH(e)
+	// 	kprintf("Exception: %e\n", &e);
+	// 	panic_or_continue(e.msg);
+	// END_TRY;
 
 
 	// ========== SHELL ==========
@@ -136,14 +142,17 @@ void kmain()
 		shell(programs, program_names, SIZE(programs));
 	CATCH(e)
 
-		kprintf("Uncaught exception happened in SHELL or in running program, with exception %e\n", e);
+		kprintf("Uncaught exception happened in SHELL or in running program, with exception %e\n", &e);
 		kprintf("Unexpected state, waiting and panicing...");
 
 		pauses(5);
 
+		POKE_PTR(err_name);
 		kpanic();
 
 	END_TRY
+
+	goto stop;
 
 	// ========== ERROR LABELS ==========
 kmalloc_error:

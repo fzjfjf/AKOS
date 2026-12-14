@@ -1,7 +1,6 @@
 #include <idt.h>
 #include <stdint.h>
 
-#include "kstdlib.h"
 #include "utilities.h"
 
 
@@ -110,7 +109,12 @@ void pit_handler()
 
 }
 
-void gpf_handler() { kpanic(); }
+char *gpf_msg = "GPF INTERRUPT";
+void gpf_handler()
+{
+	POKE_PTR(gpf_msg);
+	kpanic();
+}
 
 // ================== PIT ===================
 #define PIT_CHANNEL0 0x40

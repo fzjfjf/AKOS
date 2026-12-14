@@ -3,7 +3,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
+// dont touch this prekidač
 #include <klimits.h>
+#include <range_for.h>
 
 #ifdef INCLUDE_COLORS_AUTO
 #include <vga_colors.h>

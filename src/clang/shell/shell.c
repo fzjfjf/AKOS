@@ -6,7 +6,7 @@
 
 #include "utilities.h"
 
-typedef char *CPTR;
+typedef char* CPTR;
 DEFINE_VECTOR(CPTR, StrVec);
 
 char *name = "DEBUG_PANIC CALL";
@@ -56,7 +56,16 @@ void dispatcher(char *command, int index, char *help_message[], // for built in 
 		POKE_PTR(name2);
 		kpanic();
 	} else if (kstrcmp_ws(command, "debugbreakstack")) {
-		while (1) {__asm__ volatile("push $0xffffffff"); kprintf("a"); }
+		while (1) {
+			__asm__ volatile("push $0xffffffff");
+			// TRY
+			// 	__asm__ volatile("push $0xffffffff");
+			// 	kprintf("a");
+			// CATCH(e)
+			// 	POKE_PTR(e.msg);
+			// 	kpanic();
+			// END_TRY
+		}
 	} else if (kstrcmp_ws(command, "debugthrow") == true) {
 		TRY
 			THROW(SUCCESS)

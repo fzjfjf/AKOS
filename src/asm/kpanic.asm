@@ -5,6 +5,7 @@ global kpanic
 ; if we are here, shit is f***ed up BAD. we are not going back from here, so we can do whatever we want.
 
 kpanic:
+	cli
 	; first lets get the esp value
 	mov [last_esp], esp
 	; now lets get the eip value
@@ -13,9 +14,6 @@ kpanic:
 
 	; set up new stack on safe location
 	mov esp, 0x900000
-
-	; disable interrupts
-	cli
 
 	; save EVERYTHING (esp gets the old adress instead of this one)
 	push cs

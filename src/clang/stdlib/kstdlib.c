@@ -8,6 +8,8 @@
 
 #include <string.h>
 
+#include "range_for.h"
+
 typedef struct {
 	uint8_t magic_low;
 	address8 ptr;
@@ -16,7 +18,7 @@ typedef struct {
 	bool is_free;
 	uint8_t ver;
 	uint8_t magic_high;
-} __attribute__((packed)) heap_mem_header_t;
+} __attribute__((packed))	 heap_mem_header_t;
 
 #define HEAP_HED_VER 0x01
 #define HEAP_MAG_LOW 0x41

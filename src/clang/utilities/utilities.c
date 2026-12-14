@@ -1,5 +1,6 @@
 #include "../../clangh/utilities/utilities.h"
 
+#include <keyboard.h>
 #include "../../clangh/stdlib/kstdlib.h"
 #include "idt.h"
 
@@ -73,4 +74,30 @@ void stack_breaker()
 	__attribute__((unused)) int arr4[100000000];
 	__attribute__((unused)) int arr5[100000000];
 	__attribute__((unused)) int arr6[100000000];
+	__attribute__((unused)) int arr7[100000000];
+	__attribute__((unused)) int arr8[100000000];
+	__attribute__((unused)) int arr9[100000000];
+	__attribute__((unused)) int arr10[100000000];
+	__attribute__((unused)) int arr11[100000000];
+}
+
+void panic_or_continue(const char *msg)
+{
+	kprintf("\n(p)anic or (c)ontinue? ");
+
+	char c;
+label:
+	do {
+		c = kgetchar_nb();
+	} while (c == '\0');
+
+	if (c == 'p') {
+		POKE_PTR(msg);
+		kpanic();
+	} else if (c == 'c') {
+		kprint("\n");
+		return;
+	} else {
+		goto label;
+	}
 }
