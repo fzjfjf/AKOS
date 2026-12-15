@@ -9,6 +9,7 @@
 
 #define STRING_ALLOC_SIZE 16
 #define STRING_GROWTH_FACTOR 1.5f
+#define STRING_RESERVE_FACTOR 16
 
 
 string_t str_init_with_capacity(size_t starting_capacity)
@@ -19,10 +20,6 @@ string_t str_init_with_capacity(size_t starting_capacity)
 		s._s = kmalloc_s(STRING_ALLOC_SIZE);
 	else
 		s._s = kmalloc_s(starting_capacity);
-
-
-	if (!s._s)
-		THROW(STR_FAILED_INIT);
 
 	s.size = 0;
 	s._capacity = (starting_capacity) == 0 ? STRING_ALLOC_SIZE : starting_capacity;
@@ -81,21 +78,32 @@ void _str_append_cs(string_t *s, const char *cs) // NOLINT
 
 	size_t len = kstrlen_s(cs, 4096);
 
-	if (s->size + len >= s->_capacity) {
-		void *tmp = krealloc_s(s->_s, (s->_capacity + len) * STRING_GROWTH_FACTOR); // NOLINT
-
-		s->_s = tmp;
-		s->_capacity = (s->_capacity + len) * STRING_GROWTH_FACTOR; // NOLINT
-	}
+	str_resize(s, len + s->size + STRING_RESERVE_FACTOR);
 
 	kmemcpy((address8) s->_s + s->size, (address8) cs, len);
 
 	s->size += len;
 }
 
-void _str_append_str(string_t *self, const string_t *s2) // NOLINT
+void _str_append_str(string_t *self, const string_t *other) // NOLINT
 {
-	_str_append_cs(self, s2->_s);
+	if (!self)
+		THROW(STR_INVALID_REFERENCE);
+	if (!other)
+		THROW(STR_INVALID_REFERENCE);
+
+	if (!self->_s)
+		THROW(STR_INVALID_STRING);
+	if (!other->_s)
+		THROW(STR_INVALID_STRING);
+
+	size_t new_cap = self->size + other->size + STRING_RESERVE_FACTOR;
+
+	str_resize(self, new_cap);
+
+	kmemcpy((address8) (self->_s + self->size), (address8) other->_s, other->size);
+
+	self->size += other->size;
 }
 
 size_t str_size(string_t *s)
@@ -150,7 +158,19 @@ void _str_insert_cs_at(string_t *self, size_t index, const char *cs) // NOLINT
 
 void _str_insert_str_at(string_t *self, size_t index, const string_t *other) // NOLINT
 {
-	_str_insert_cs_at(self, index, other->_s);
+	if (!self || !other) THROW(STR_INVALID_REFERENCE);
+	if (!self->_s || !other->_s) THROW(STR_INVALID_STRING);
+
+	if (index > self->size) THROW(STR_INVALID_INDEX);
+
+	if (self->_capacity <= self->size + other->size)
+		str_resize(self, (self->_capacity + other->size) * STRING_GROWTH_FACTOR);		// NOLINT
+
+	kmemmove((address8)self->_s + index + other->size, (address8)self->_s + index, self->size - index + 1);
+
+	kmemcpy((address8)self->_s + index, (address8) other->_s, other->size);
+
+	self->size += other->size;
 }
 
 void str_resize(string_t *self, size_t new_capacity)
@@ -188,4 +208,4 @@ void str_destroy(string_t *self)
 	s->_capacity = 0;
 }
 
-void str_cleanup(void *s) { str_destroy((string_t *) s); }
+void str_cleanup(void *s) { str_destroy(s); }

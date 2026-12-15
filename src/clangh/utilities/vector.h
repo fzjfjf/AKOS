@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <exceptions.h>
@@ -151,11 +150,13 @@
 		for (size_t i = idx; i + 1 < v->size; i++)                                                                     \
 			v->data[i] = v->data[i + 1];                                                                               \
 		v->size--;                                                                                                     \
-	}
+	}                                                                                                                  \
+	static inline void name##_cleanup(void *v) { name##_free(v); }
 
 #ifdef DEFINE_STD_VECTORS
+typedef char* cstr;
 DEFINE_VECTOR(int, vec_int);
 DEFINE_VECTOR(char, vec_char);
-DEFINE_VECTOR(char *, vec_cstr);
+DEFINE_VECTOR(cstr, vec_cstr);
 DEFINE_VECTOR(double, vec_lf);
 #endif

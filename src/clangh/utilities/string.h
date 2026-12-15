@@ -62,4 +62,4 @@ string_t str_init_from_other_str(const string_t *self);
 			const string_t *: str_init_from_other_str)((x))
 
 // uses gcc attribute cleanup
-#define auto_cleanup(name) string_t name __attribute__((cleanup(str_destroy))) = {0}
+// #define auto_cleanup(name) string_t name __attribute__((cleanup(str_destroy))) = {0}

@@ -1,9 +1,17 @@
-CF = -Wall -Werror -O3 -m32 -c -fno-stack-protector -fcf-protection=none -ffreestanding -fno-pic -nostdlib -Isrc/clangh -Isrc/clangh/stdlib -Isrc/clangh/keyboard -Isrc/clangh/shell -Isrc/clangh/pong -Isrc/clangh/utilities
+CF = -Wall -Werror -O3 -m32 -c -fno-stack-protector -fcf-protection=none -ffreestanding -fno-pic -nostdlib -Isrc/clangh -Isrc/clangh/stdlib -Isrc/clangh/keyboard -Isrc/clangh/shell -Isrc/clangh/pong -Isrc/clangh/utilities -Isrc/clangh/tests
 O = compiled/obj
 
-OBJS = $(O)/initializer.o $(O)/kernel.o  $(O)/kpanic.o $(O)/idt.o $(O)/kstdlib.o $(O)/keyboard.o $(O)/inout.o $(O)/shell.o $(O)/pong.o $(O)/idtc.o  $(O)/utilities.o $(O)/calc.o $(O)/abort.o $(O)/string.o $(O)/signature.o
+OBJS = $(O)/initializer.o $(O)/kernel.o  $(O)/kpanic.o $(O)/idt.o $(O)/kstdlib.o $(O)/keyboard.o $(O)/inout.o $(O)/shell.o $(O)/pong.o $(O)/idtc.o  $(O)/utilities.o $(O)/calc.o $(O)/abort.o $(O)/string.o $(O)/string_test.o $(O)/vector_test.o $(O)/signature.o
 
 all: disk.img
+
+compiled/obj/string_test.o: src/clang/tests/string_test.c 
+	@echo "Building string test..."
+	@gcc $(CF) src/clang/tests/string_test.c -o compiled/obj/string_test.o
+
+compiled/obj/vector_test.o: src/clang/tests/vector_test.c
+	@echo "Building vector test..."
+	@gcc $(CF) src/clang/tests/vector_test.c -o compiled/obj/vector_test.o
 
 compiled/obj/string.o: src/clang/utilities/string.c src/clangh/utilities/string.h
 	@echo "Building string..."

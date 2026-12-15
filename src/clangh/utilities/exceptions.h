@@ -25,8 +25,9 @@ typedef struct ExcFrame {
 
 extern ExcFrame *exc_top;
 
+// registers a variable with a function to destroy it at end of scope
 void reg_clean(void (*destroy)(void *), void *arg);
-void cleanup_run(ExcFrame *frame);
+void cleanup_run(ExcFrame *frame);			// internal function
 
 #define THROW(errcode)                                                                                                 \
 	throw_((ErrorInfo) {                                                                                               \

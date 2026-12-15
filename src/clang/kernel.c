@@ -3,19 +3,27 @@
 #undef INCLUDE_COLORS_AUTO
 
 #include <calc.h>
-#include <idt.h>
-#include <pong.h>
-#include <shell.h>
-#include <utilities/utilities.h>
-// #include <vector.h>
-#include <keyboard.h>
-#include <string.h>
 #include <exceptions.h>
+#include <idt.h>
+#include <keyboard.h>
+#include <pong.h>
 #include <range_for.h>
+#include <shell.h>
+#include <string.h>
+#include <utilities/utilities.h>
+#include <vector.h>
+
+#include "string_test.h"
+#include "vector_test.h"
 
 extern VGA_t vga_args;
 
-// DEFINE_VECTOR(int, VecInt);
+// #define VEC_CHECK
+// #define STR_CHECK
+
+#ifdef VEC_CHECK
+DEFINE_VECTOR(int, VecInt);
+#endif
 
 char *err_name = "UNEXPECTED EXITING OF SHELL";
 
@@ -88,42 +96,43 @@ void kmain()
 	// kfree(test_itoa);
 	// kfree(test_itoa2);
 
-	// VecInt v;
-	// VecInt_init(&v);
-	//
-	// for (int i = 0; i < 10; i++) {
-	// 	VecInt_push(&v, i);
-	// }
-	//
-	// RANGE_FOR(v, i) {
-	// 	kprintf("%i\n", VecInt_at(&v, i));
-	// }
-	// kprintf("%i\n", VecInt_at(&v, 0));
-	// kprintf("%i\n", v.data[0]);
-	//
-	// VecInt_free(&v);
+#ifdef VEC_CHECK
+	TRY
+		VecInt v;
+		VecInt_init(&v);
+		reg_clean(VecInt_cleanup, &v);
 
-	//
-	// TRY
-	// 	string_t s = str_init(0);
-	// 	reg_clean(str_cleanup, &s); // make string (reg_clean will destroy s
-	// 								// automatically on end of TRY)
-	// 	str_append(&s, "Hello world!");
-	// 	kprintf("\n%S\n", &s);
-	//
-	// 	RANGE_FOR (s, i)
-	// 		kprintf("Char at %d: %c\n", i, str_at(&s, i));
-	//
-	// 	str_insert_at(&s, 4, "TEST");
-	// 	kprintf("\n%S, %d\n", &s, str_size(&s));
-	//
-	// 	THROW(SUCCESS);
-	//
-	// CATCH(e)
-	// 	kprintf("Exception: %e\n", &e);
-	// 	panic_or_continue(e.msg);
-	// END_TRY;
+		for (int i = 0; i < 10; i++) {
+			VecInt_push(&v, i);
+		}
 
+		RANGE_FOR (v, i) {
+			kprintf("%i\n", VecInt_at(&v, i));
+		}
+		kprintf("%i\n", VecInt_at(&v, 0));
+		kprintf("%i\n", v.data[0]);
+
+	CATCH(e)
+		kprintf("Vector e: %e", &e);
+	END_TRY
+#endif
+
+#ifdef STR_CHECK
+	TRY
+		string_t s = str_init("Hello, !");
+		reg_clean(str_cleanup, &s); // make string (reg_clean will destroy s automatically on end of TRY)
+		string_t s2 = str_init("World");
+		reg_clean(str_cleanup, &s2);
+
+		str_insert_at(&s, 7, &s2);
+
+		kprintf("s: [%S], s2: [%S]\n", &s, &s2);
+
+	CATCH(e)
+		kprintf("Exception: %e\n", &e);
+		panic_or_continue(e.msg);
+	END_TRY;
+#endif
 
 	// ========== SHELL ==========
 	// start shell
@@ -137,6 +146,9 @@ void kmain()
 		"sl",
 		"calc",
 	};
+
+	run_string_test();
+	run_vector_test();
 
 	TRY
 		shell(programs, program_names, SIZE(programs));
