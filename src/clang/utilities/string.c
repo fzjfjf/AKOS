@@ -158,17 +158,20 @@ void _str_insert_cs_at(string_t *self, size_t index, const char *cs) // NOLINT
 
 void _str_insert_str_at(string_t *self, size_t index, const string_t *other) // NOLINT
 {
-	if (!self || !other) THROW(STR_INVALID_REFERENCE);
-	if (!self->_s || !other->_s) THROW(STR_INVALID_STRING);
+	if (!self || !other)
+		THROW(STR_INVALID_REFERENCE);
+	if (!self->_s || !other->_s)
+		THROW(STR_INVALID_STRING);
 
-	if (index > self->size) THROW(STR_INVALID_INDEX);
+	if (index > self->size)
+		THROW(STR_INVALID_INDEX);
 
 	if (self->_capacity <= self->size + other->size)
-		str_resize(self, (self->_capacity + other->size) * STRING_GROWTH_FACTOR);		// NOLINT
+		str_resize(self, (self->_capacity + other->size) * STRING_GROWTH_FACTOR); // NOLINT
 
-	kmemmove((address8)self->_s + index + other->size, (address8)self->_s + index, self->size - index + 1);
+	kmemmove((address8) self->_s + index + other->size, (address8) self->_s + index, self->size - index + 1);
 
-	kmemcpy((address8)self->_s + index, (address8) other->_s, other->size);
+	kmemcpy((address8) self->_s + index, (address8) other->_s, other->size);
 
 	self->size += other->size;
 }

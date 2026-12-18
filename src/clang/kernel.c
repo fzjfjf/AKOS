@@ -2,6 +2,7 @@
 #include <kstdlib.h>
 #undef INCLUDE_COLORS_AUTO
 
+#include <block_device.h>
 #include <calc.h>
 #include <exceptions.h>
 #include <idt.h>
@@ -9,21 +10,20 @@
 #include <pong.h>
 #include <range_for.h>
 #include <shell.h>
-#include <string.h>
-#include <utilities/utilities.h>
-#include <vector.h>
+#include <utilities.h>
 
 #include "string_test.h"
 #include "vector_test.h"
 
 extern VGA_t vga_args;
+extern block_device_info bd_info;
 
 // #define VEC_CHECK
 // #define STR_CHECK
 
-#ifdef VEC_CHECK
-DEFINE_VECTOR(int, VecInt);
-#endif
+// #ifdef VEC_CHECK
+// DEFINE_VECTOR(int, VecInt);
+// #endif
 
 char *err_name = "UNEXPECTED EXITING OF SHELL";
 
@@ -41,7 +41,7 @@ void print_OK(char *s, bool r)
 	kprint(s);
 }
 
-void kmain()
+void kmain(/*block_device_info bd_info*/)
 {
 	// ========== INITIALIZATIONS ==========
 	keyboard_init();
@@ -79,6 +79,21 @@ void kmain()
 	kfree(test);
 	print_OK("kmalloc WORKS              \n", true);
 
+	// TEST bd
+	void *buf = kmalloc(512);
+	if (buf == NULL)
+		goto kmalloc_error;
+
+	int err = bd_info.read_sector(0, buf);
+
+	if (err != 0)
+		goto stop;
+
+	uint32_t *buffer = buf;
+	for (int i = 0; i < 128; i++) {
+		kprintf("%x ", buffer[i]);
+	}
+
 	// test for cursor
 	// kmem_zero((address8)VGA_ADDRESS, VGA_ADDRESS + (address8)2000);
 	// *((address8)0xb8001) = 0x0f;
@@ -96,55 +111,51 @@ void kmain()
 	// kfree(test_itoa);
 	// kfree(test_itoa2);
 
-#ifdef VEC_CHECK
-	TRY
-		VecInt v;
-		VecInt_init(&v);
-		reg_clean(VecInt_cleanup, &v);
-
-		for (int i = 0; i < 10; i++) {
-			VecInt_push(&v, i);
-		}
-
-		RANGE_FOR (v, i) {
-			kprintf("%i\n", VecInt_at(&v, i));
-		}
-		kprintf("%i\n", VecInt_at(&v, 0));
-		kprintf("%i\n", v.data[0]);
-
-	CATCH(e)
-		kprintf("Vector e: %e", &e);
-	END_TRY
-#endif
-
-#ifdef STR_CHECK
-	TRY
-		string_t s = str_init("Hello, !");
-		reg_clean(str_cleanup, &s); // make string (reg_clean will destroy s automatically on end of TRY)
-		string_t s2 = str_init("World");
-		reg_clean(str_cleanup, &s2);
-
-		str_insert_at(&s, 7, &s2);
-
-		kprintf("s: [%S], s2: [%S]\n", &s, &s2);
-
-	CATCH(e)
-		kprintf("Exception: %e\n", &e);
-		panic_or_continue(e.msg);
-	END_TRY;
-#endif
+	// #ifdef VEC_CHECK
+	// 	TRY
+	// 		VecInt v;
+	// 		VecInt_init(&v);
+	// 		reg_clean(VecInt_cleanup, &v);
+	//
+	// 		for (int i = 0; i < 10; i++) {
+	// 			VecInt_push(&v, i);
+	// 		}
+	//
+	// 		RANGE_FOR (v, i) {
+	// 			kprintf("%i\n", VecInt_at(&v, i));
+	// 		}
+	// 		kprintf("%i\n", VecInt_at(&v, 0));
+	// 		kprintf("%i\n", v.data[0]);
+	//
+	// 	CATCH(e)
+	// 		kprintf("Vector e: %e", &e);
+	// 	END_TRY
+	// #endif
+	//
+	// #ifdef STR_CHECK
+	// 	TRY
+	// 		string_t s = str_init("Hello, !");
+	// 		reg_clean(str_cleanup, &s); // make string (reg_clean will destroy s automatically on end of TRY)
+	// 		string_t s2 = str_init("World");
+	// 		reg_clean(str_cleanup, &s2);
+	//
+	// 		str_insert_at(&s, 7, &s2);
+	//
+	// 		kprintf("s: [%S], s2: [%S]\n", &s, &s2);
+	//
+	// 	CATCH(e)
+	// 		kprintf("Exception: %e\n", &e);
+	// 		panic_or_continue(e.msg);
+	// 	END_TRY;
+	// #endif
 
 	// ========== SHELL ==========
 	// start shell
 	program_t programs[] = {
-		pong,
-		sl,
-		calc,
+		pong, sl, calc, echo, salgija_simulator,
 	};
 	char *program_names[] = {
-		"pong",
-		"sl",
-		"calc",
+		"pong", "sl", "calc", "echo", "salgija_simulator",
 	};
 
 	run_string_test();

@@ -70,8 +70,8 @@ void load_idt()
 	set_needed_handlers();
 
 	idt_ptr_t idt_ptr = {
-			.limit = sizeof(idt) - 1,
-			.base = (uint32_t) (uintptr_t) idt,
+		.limit = sizeof(idt) - 1,
+		.base = (uint32_t) (uintptr_t) idt,
 	};
 	__asm__ volatile("lidt %0" ::"m"(idt_ptr));
 
@@ -105,8 +105,6 @@ void pit_handler()
 		POKE_PTR(pit_msg);
 		kpanic();
 	}
-
-
 }
 
 char *gpf_msg = "GPF INTERRUPT";

@@ -34,33 +34,33 @@ typedef struct {
 
 // ======== VARIABLE DECLARATIONS ========
 VGA_t vga_pong_args = {
-		.vga = (address8) VGA_ADDRESS,
-		.line_number = 0,
-		.column_number = 0,
-		.color = VGA_BLACK_ON_BLACK,
-		.remove_line_below = true,
+	.vga = (address8) VGA_ADDRESS,
+	.line_number = 0,
+	.column_number = 0,
+	.color = VGA_BLACK_ON_BLACK,
+	.remove_line_below = true,
 };
 
-PONG_paddle_t left_paddle = {.color = VGA_WHITE_ON_BLACK, .len = 5, .y = 9, .x = 2};
+PONG_paddle_t left_paddle = { .color = VGA_WHITE_ON_BLACK, .len = 5, .y = 9, .x = 2 };
 
 PONG_paddle_t right_paddle = {
-		.color = VGA_WHITE_ON_BLACK,
-		.len = 5,
-		.y = 9,
-		.x = 77,
+	.color = VGA_WHITE_ON_BLACK,
+	.len = 5,
+	.y = 9,
+	.x = 77,
 };
 
 PONG_ball_t ball = {
-		.color = VGA_WHITE_ON_BLACK,
-		.x = 40,
-		.y = 9,
-		.moving_right = true,
-		.moving_up = true,
+	.color = VGA_WHITE_ON_BLACK,
+	.x = 40,
+	.y = 9,
+	.moving_right = true,
+	.moving_up = true,
 };
 
 PONG_scores_t score = {
-		.right = 0,
-		.left = 0,
+	.right = 0,
+	.left = 0,
 };
 
 // ======== FUNCTION DECLARATIONS ========

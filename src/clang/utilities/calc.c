@@ -39,7 +39,9 @@ void calc(int argc, char *argv[])
 		StrVec_push(&vec, argv[i]);
 	}
 
-	RANGE_FOR(vec, i) { kprintf("%s\n", StrVec_at(&vec, i)); }
+	RANGE_FOR (vec, i) {
+		kprintf("%s\n", StrVec_at(&vec, i));
+	}
 
 
 	StrVec_free(&vec);

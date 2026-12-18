@@ -17,6 +17,7 @@
       "-Isrc/clangh/shell",
       "-Isrc/clangh/pong",
       "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
       "-o",
       "compiled/obj/kernel.o",
       "src/clang/kernel.c"
@@ -43,6 +44,7 @@
       "-Isrc/clangh/shell",
       "-Isrc/clangh/pong",
       "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
       "-o",
       "compiled/obj/kstdlib.o",
       "src/clang/stdlib/kstdlib.c"
@@ -69,6 +71,7 @@
       "-Isrc/clangh/shell",
       "-Isrc/clangh/pong",
       "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
       "-o",
       "compiled/obj/keyboard.o",
       "src/clang/keyboard/keyboard.c"
@@ -95,6 +98,7 @@
       "-Isrc/clangh/shell",
       "-Isrc/clangh/pong",
       "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
       "-o",
       "compiled/obj/shell.o",
       "src/clang/shell/shell.c"
@@ -121,6 +125,7 @@
       "-Isrc/clangh/shell",
       "-Isrc/clangh/pong",
       "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
       "-o",
       "compiled/obj/pong.o",
       "src/clang/pong/pong.c"
@@ -147,6 +152,7 @@
       "-Isrc/clangh/shell",
       "-Isrc/clangh/pong",
       "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
       "-o",
       "compiled/obj/idtc.o",
       "src/clang/idt.c"
@@ -173,6 +179,7 @@
       "-Isrc/clangh/shell",
       "-Isrc/clangh/pong",
       "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
       "-o",
       "compiled/obj/utilities.o",
       "src/clang/utilities/utilities.c"
@@ -199,6 +206,7 @@
       "-Isrc/clangh/shell",
       "-Isrc/clangh/pong",
       "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
       "-o",
       "compiled/obj/calc.o",
       "src/clang/utilities/calc.c"
@@ -225,6 +233,7 @@
       "-Isrc/clangh/shell",
       "-Isrc/clangh/pong",
       "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
       "-o",
       "compiled/obj/abort.o",
       "src/clang/utilities/exceptions.c"
@@ -251,6 +260,7 @@
       "-Isrc/clangh/shell",
       "-Isrc/clangh/pong",
       "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
       "-o",
       "compiled/obj/string.o",
       "src/clang/utilities/string.c"
@@ -258,5 +268,59 @@
     "directory": "/home/abdurrahman/kodiranje/os",
     "file": "/home/abdurrahman/kodiranje/os/src/clang/utilities/string.c",
     "output": "/home/abdurrahman/kodiranje/os/compiled/obj/string.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-Wall",
+      "-Werror",
+      "-O3",
+      "-m32",
+      "-c",
+      "-fno-stack-protector",
+      "-fcf-protection=none",
+      "-ffreestanding",
+      "-fno-pic",
+      "-Isrc/clangh",
+      "-Isrc/clangh/stdlib",
+      "-Isrc/clangh/keyboard",
+      "-Isrc/clangh/shell",
+      "-Isrc/clangh/pong",
+      "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
+      "-o",
+      "compiled/obj/string_test.o",
+      "src/clang/tests/string_test.c"
+    ],
+    "directory": "/home/abdurrahman/kodiranje/os",
+    "file": "/home/abdurrahman/kodiranje/os/src/clang/tests/string_test.c",
+    "output": "/home/abdurrahman/kodiranje/os/compiled/obj/string_test.o"
+  },
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-Wall",
+      "-Werror",
+      "-O3",
+      "-m32",
+      "-c",
+      "-fno-stack-protector",
+      "-fcf-protection=none",
+      "-ffreestanding",
+      "-fno-pic",
+      "-Isrc/clangh",
+      "-Isrc/clangh/stdlib",
+      "-Isrc/clangh/keyboard",
+      "-Isrc/clangh/shell",
+      "-Isrc/clangh/pong",
+      "-Isrc/clangh/utilities",
+      "-Isrc/clangh/tests",
+      "-o",
+      "compiled/obj/vector_test.o",
+      "src/clang/tests/vector_test.c"
+    ],
+    "directory": "/home/abdurrahman/kodiranje/os",
+    "file": "/home/abdurrahman/kodiranje/os/src/clang/tests/vector_test.c",
+    "output": "/home/abdurrahman/kodiranje/os/compiled/obj/vector_test.o"
   }
 ]

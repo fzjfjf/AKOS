@@ -2,6 +2,8 @@
 
 global outb
 global inb
+global inw
+global outw
 
 outb:
     mov edx, [esp + 4]                  ; get first two arguments
@@ -14,4 +16,18 @@ outb:
 inb:
     mov dx, [esp + 4]
     in al, dx
-    ret 
+    ret
+
+
+inw:
+	mov dx, [esp + 4]
+	in ax, dx
+	ret
+
+outw:
+	mov dx, [esp + 4]
+	mov ax, [esp + 8]
+
+	out dx, ax
+
+	ret

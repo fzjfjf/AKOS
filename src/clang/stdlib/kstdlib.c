@@ -18,7 +18,7 @@ typedef struct {
 	bool is_free;
 	uint8_t ver;
 	uint8_t magic_high;
-} __attribute__((packed))	 heap_mem_header_t;
+} __attribute__((packed)) heap_mem_header_t;
 
 #define HEAP_HED_VER 0x01
 #define HEAP_MAG_LOW 0x41
@@ -26,11 +26,11 @@ typedef struct {
 
 // Make and initialize global struct
 VGA_t vga_args = {
-		.vga = (address8) (VGA_ADDRESS + 160), // adjust since initializer prints some text
-		.line_number = 1,
-		.remove_line_below = false,
-		.column_number = 255, // 255 since kstdlib.c doesnt use this, and it is uint8_t
-		.color = VGA_WHITE_ON_BLACK,
+	.vga = (address8) (VGA_ADDRESS + 160), // adjust since initializer prints some text
+	.line_number = 1,
+	.remove_line_below = false,
+	.column_number = 255, // 255 since kstdlib.c doesnt use this, and it is uint8_t
+	.color = VGA_WHITE_ON_BLACK,
 };
 
 extern void outb(uint16_t port, uint8_t data);
@@ -293,6 +293,9 @@ __attribute__((noinline)) void kfree_s(void *p)
 NO_THROW
 void *krealloc(void *src, size_t size)
 {
+	if (!src)
+		return NULL;
+
 	void *new = kmalloc(size);
 	if (!new)
 		return NULL;
@@ -400,7 +403,11 @@ void kprint(char *s) // NOLINT
 			vga_args.vga = (address8) (VGA_ADDRESS + vga_args.line_number * 160);
 			i++;
 		} else if (s[i] == '\b') {
-			vga_args.vga -= 2;
+			if (vga_args.vga <= (address8) VGA_ADDRESS) {
+
+			} else {
+				vga_args.vga -= 2;
+			}
 			i++;
 			continue;
 		}
@@ -461,7 +468,11 @@ void kputc(char c)
 	} else if (c == '\r') {
 		vga_args.vga = (address8) (VGA_ADDRESS + vga_args.line_number * 160);
 	} else if (c == '\b') {
-		vga_args.vga -= 2;
+		if (vga_args.vga <= (address8) VGA_ADDRESS) {
+
+		} else {
+			vga_args.vga -= 2;
+		}
 		return;
 	}
 
@@ -505,7 +516,8 @@ int kprintf(const char *format, ...)
 					if (!s) {
 						goto string_err;
 					}
-					RANGE_FOR(*s, i) kputc(str_at(s, i));
+					RANGE_FOR (*s, i)
+						kputc(str_at(s, i));
 
 					break;
 				}
@@ -587,7 +599,7 @@ int kprintf(const char *format, ...)
 						case 'x': {
 							char temp_slx[21];
 
-							litoa(va_arg(args, int64_t), temp_slx);
+							lxtoa(va_arg(args, int64_t), temp_slx);
 							kprint(temp_slx);
 
 							break;

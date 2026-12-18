@@ -6,7 +6,7 @@
 
 #include "utilities.h"
 
-typedef char* CPTR;
+typedef char *CPTR;
 DEFINE_VECTOR(CPTR, StrVec);
 
 char *name = "DEBUG_PANIC CALL";
@@ -109,7 +109,7 @@ void dispatcher(char *command, int index, char *help_message[], // for built in 
 				TRY
 					programs[i]((int) argv.size - 1, argv.data); // - 1 zbog NULL na kraju
 				CATCH(e)
-					kprintf("\nException occured during %s. Error code: %e\n", argv.data[0], e);
+					kprintf("\nException occured during %s. \nError code: %e\n", argv.data[0], &e);
 				END_TRY
 
 				StrVec_free(&argv);

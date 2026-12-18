@@ -101,3 +101,25 @@ label:
 		goto label;
 	}
 }
+
+void echo(int argc, char **argv)
+{
+	int start = 1;
+
+	if (argc > 1 && kstrcmp(argv[1], "-n"))
+		start = 2;
+
+	for (int i = start; i < argc; i++) {
+		if (i > start)
+			kputc(' ');
+		kprint(argv[i]);
+	}
+
+	if (start == 1)
+		kputc('\n');
+}
+
+void salgija_simulator(int argc, char **argv)
+{
+	kprintf("mo-mo-momak, evo evo, nije ti to od ahlaka. ahlaki zemime\n");
+}

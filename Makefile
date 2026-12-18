@@ -1,9 +1,17 @@
-CF = -Wall -Werror -O3 -m32 -c -fno-stack-protector -fcf-protection=none -ffreestanding -fno-pic -nostdlib -Isrc/clangh -Isrc/clangh/stdlib -Isrc/clangh/keyboard -Isrc/clangh/shell -Isrc/clangh/pong -Isrc/clangh/utilities -Isrc/clangh/tests
+CF = -Wall -Werror -O3 -m32 -c -fno-stack-protector -fcf-protection=none -ffreestanding -fno-pic -nostdlib -Isrc/clangh -Isrc/clangh/stdlib -Isrc/clangh/keyboard -Isrc/clangh/shell -Isrc/clangh/pong -Isrc/clangh/utilities -Isrc/clangh/tests -Isrc/clangh/storage_driver
 O = compiled/obj
 
-OBJS = $(O)/initializer.o $(O)/kernel.o  $(O)/kpanic.o $(O)/idt.o $(O)/kstdlib.o $(O)/keyboard.o $(O)/inout.o $(O)/shell.o $(O)/pong.o $(O)/idtc.o  $(O)/utilities.o $(O)/calc.o $(O)/abort.o $(O)/string.o $(O)/string_test.o $(O)/vector_test.o $(O)/signature.o
+OBJS = $(O)/initializer.o $(O)/bd.o $(O)/fat32.o $(O)/kernel.o  $(O)/kpanic.o $(O)/idt.o $(O)/kstdlib.o $(O)/keyboard.o $(O)/inout.o $(O)/shell.o $(O)/pong.o $(O)/idtc.o  $(O)/utilities.o $(O)/calc.o $(O)/abort.o $(O)/string.o $(O)/string_test.o $(O)/vector_test.o $(O)/signature.o
 
 all: disk.img
+
+compiled/obj/bd.o: src/clang/storage_driver/block_device.c
+	@echo "Building block device..."
+	@gcc $(CF) src/clang/storage_driver/block_device.c -o compiled/obj/bd.o
+
+$(O)/fat32.o: src/clang/storage_driver/fat32.c
+	@echo "Building FAT32 driver..."
+	@gcc $(CF) src/clang/storage_driver/fat32.c -o $(O)/fat32.o
 
 compiled/obj/string_test.o: src/clang/tests/string_test.c 
 	@echo "Building string test..."
@@ -88,7 +96,7 @@ disk.img: compiled/bin/bootloader.bin compiled/bin/combined.bin
 
 run: disk.img
 	@echo "Running image in QEMU..."
-	@qemu-system-i386 -m 4096 -drive format=raw,file=disk.img	
+	@qemu-system-i386 -m 4096 -drive format=raw,file=disk.img 	
 
 debug: disk.img
 	@echo "Running image in QEMU (SLOWED)..."
