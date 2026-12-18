@@ -1,5 +1,9 @@
 [bits 16]
 global protected
+
+extern bd_info
+; extern fat32_info
+
 start:
 	sti 					; enable interrupts
 
@@ -140,6 +144,12 @@ protected:
 	mov ebx, [signature]
 	cmp eax, ebx
 	jne error_incomplete_kernel
+
+	; push dword [fat32_info + 4]
+	; push dword [fat32_info]
+
+	push dword [bd_info + 4]
+	push dword [bd_info + 0]
 
 	call kmain			; call C code
 			

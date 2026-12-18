@@ -16,7 +16,6 @@
 #include "vector_test.h"
 
 extern VGA_t vga_args;
-extern block_device_info bd_info;
 
 // #define VEC_CHECK
 // #define STR_CHECK
@@ -41,7 +40,7 @@ void print_OK(char *s, bool r)
 	kprint(s);
 }
 
-void kmain(/*block_device_info bd_info*/)
+void kmain(block_device_info bd_info/*, fat32_info fat32*/)
 {
 	// ========== INITIALIZATIONS ==========
 	keyboard_init();
@@ -79,20 +78,27 @@ void kmain(/*block_device_info bd_info*/)
 	kfree(test);
 	print_OK("kmalloc WORKS              \n", true);
 
-	// TEST bd
-	void *buf = kmalloc(512);
-	if (buf == NULL)
-		goto kmalloc_error;
+	// if (bd_info.read_sector == bd_info_test.read_sector &&
+	// 	bd_info.write_sector == bd_info_test.write_sector) {
+	// 	print_OK("bd_info_test works\n", false);
+	// } else {
+	// 	kpanic();
+	// }
 
-	int err = bd_info.read_sector(0, buf);
-
-	if (err != 0)
-		goto stop;
-
-	uint32_t *buffer = buf;
-	for (int i = 0; i < 128; i++) {
-		kprintf("%x ", buffer[i]);
-	}
+	// // TEST bd
+	// void *buf = kmalloc(512);
+	// if (buf == NULL)
+	// 	goto kmalloc_error;
+	//
+	// int err = bd_info.read_sector(0, buf);
+	//
+	// if (err != 0)
+	// 	goto stop;
+	//
+	// uint32_t *buffer = buf;
+	// for (int i = 0; i < 128; i++) {
+	// 	kprintf("%x ", buffer[i]);
+	// }
 
 	// test for cursor
 	// kmem_zero((address8)VGA_ADDRESS, VGA_ADDRESS + (address8)2000);
