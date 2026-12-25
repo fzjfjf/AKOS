@@ -1,10 +1,9 @@
 #include "calc.h"
 #include <exceptions.h>
 #include <kstdlib.h>
+#define DEFINE_STD_VECTORS
 #include <vector.h>
-
-typedef char *cptr;
-DEFINE_VECTOR(cptr, StrVec)
+#undef DEFINE_STD_VECTORS
 
 enum : uint8_t { PLUS, MINUS, TIMES, DIVIDE, SQRT, EQUALS, NUM };
 
@@ -29,20 +28,23 @@ uint8_t get_sign(char *s)
 
 void calc(int argc, char *argv[])
 {
-	StrVec vec;
-	StrVec_init(&vec);
+	vec_cstr vec;
+	vec_cstr_init(&vec);
 
-	kprintf("CALC\n");
+	kprintf("CALCULATOR\n");
 
-	for (int i = 0; i < argc; i++) {
-		kprintf("%sEND\n", argv[i]);
-		StrVec_push(&vec, argv[i]);
-	}
+	TRY
+		for (int i = 0; i < argc; i++) {
+			kprintf("%sEND\n", argv[i]);
+			vec_cstr_push(&vec, argv[i]);
+		}
+	CATCH(e)
+		kprintf("\n%e\n", &e);
+	END_TRY
 
-	RANGE_FOR (vec, i) {
-		kprintf("%s\n", StrVec_at(&vec, i));
-	}
 
 
-	StrVec_free(&vec);
+
+
+	vec_cstr_free(&vec);
 }

@@ -174,7 +174,7 @@ void kmain(block_device_info bd_info/*, fat32_info fat32*/)
 		kprintf("Uncaught exception happened in SHELL or in running program, with exception %e\n", &e);
 		kprintf("Unexpected state, waiting and panicing...");
 
-		pauses(5);
+		pauses(25);
 
 		POKE_PTR(err_name);
 		kpanic();

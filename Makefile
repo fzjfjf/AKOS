@@ -1,4 +1,4 @@
-CF = -Wall -Werror -O3 -m32 -c -fno-stack-protector -fcf-protection=none -ffreestanding -fno-pic -nostdlib -Isrc/clangh -Isrc/clangh/stdlib -Isrc/clangh/keyboard -Isrc/clangh/shell -Isrc/clangh/pong -Isrc/clangh/utilities -Isrc/clangh/tests -Isrc/clangh/storage_driver
+CF = -Wall -Werror -O3 -m32 -c -fno-delete-null-pointer-checks -fno-stack-protector -fcf-protection=none -ffreestanding -fno-pic -nostdlib -Isrc/clangh -Isrc/clangh/stdlib -Isrc/clangh/keyboard -Isrc/clangh/shell -Isrc/clangh/pong -Isrc/clangh/utilities -Isrc/clangh/tests -Isrc/clangh/storage_driver
 O = compiled/obj
 
 OBJS = $(O)/initializer.o $(O)/bd.o $(O)/fat32.o $(O)/kernel.o  $(O)/kpanic.o $(O)/idt.o $(O)/kstdlib.o $(O)/keyboard.o $(O)/inout.o $(O)/shell.o $(O)/pong.o $(O)/idtc.o  $(O)/utilities.o $(O)/calc.o $(O)/abort.o $(O)/string.o $(O)/string_test.o $(O)/vector_test.o $(O)/signature.o

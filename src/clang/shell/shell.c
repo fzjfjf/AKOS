@@ -2,15 +2,18 @@
 #include <keyboard.h>
 #include <kstdlib.h>
 #include <shell.h>
+
+#include <string.h>
+#define DEFINE_STD_VECTORS
 #include <vector.h>
+#undef DEFINE_STD_VECTORS
 
 #include "utilities.h"
 
-typedef char *CPTR;
-DEFINE_VECTOR(CPTR, StrVec);
-
 char *name = "DEBUG_PANIC CALL";
 char *name2 = "DEBUG_CORRUPT_STACK_AND_PANIC CALL";
+
+extern VGA_t vga_args;
 
 void dispatcher(char *command, int index, char *help_message[], // for built in commands
 				program_t programs[], char *names[], size_t count) // for programs passed from kernel
@@ -78,8 +81,8 @@ void dispatcher(char *command, int index, char *help_message[], // for built in 
 		// first go through the program function pointer array
 		for (int i = 0; i < count; i++) {
 			if (kstrcmp_ws(command, names[i]) == true) {
-				StrVec argv; // make a vector for ourselves
-				StrVec_init(&argv);
+				vec_cstr argv; // make a vector for ourselves
+				vec_cstr_init(&argv);
 
 				char *p = command; // to not overwrite command
 
@@ -89,7 +92,7 @@ void dispatcher(char *command, int index, char *help_message[], // for built in 
 					if (*p == '\0')
 						break; // if we reached end
 					TRY
-						StrVec_push(&argv, p);
+						vec_cstr_push(&argv, p);
 					CATCH(e)
 						goto error;
 					END_TRY /* push the pointer */
@@ -100,7 +103,7 @@ void dispatcher(char *command, int index, char *help_message[], // for built in 
 				}
 
 				TRY
-					StrVec_push(&argv, NULL);
+					vec_cstr_push(&argv, NULL);
 				CATCH(e)
 					goto error;
 				END_TRY
@@ -112,7 +115,7 @@ void dispatcher(char *command, int index, char *help_message[], // for built in 
 					kprintf("\nException occured during %s. \nError code: %e\n", argv.data[0], &e);
 				END_TRY
 
-				StrVec_free(&argv);
+				vec_cstr_free(&argv);
 				return;
 
 
@@ -133,7 +136,7 @@ label:
 					kpanic();
 				} else if (c == 'c') {
 					kprint("\n");
-					StrVec_free(&argv);
+					vec_cstr_free(&argv);
 					return;
 				} else {
 					goto label;
@@ -149,10 +152,13 @@ label:
 
 void shell(program_t programs[], char *names[], size_t count)
 {
-	char command[128] = { 0 };
+	char command[81] = { 0 };
 	unsigned char c = ' ';
 	int index = 0;
-	char text[2] = { 0 };
+
+	vec_cstr history;
+	vec_cstr_init(&history);
+	__attribute__((unused)) int history_index = 0;
 
 	char *help_message[] = {
 		"CLS - Clear the screen\n",
@@ -166,17 +172,32 @@ void shell(program_t programs[], char *names[], size_t count)
 
 	while (1) { // NOLINT - currently not needed to stop
 		c = kgetchar_nb(); // get input
-		if (c != 0 && (index < 126 ||
-					   c == '\n')) { // if there is a character and index isnt out of bounds or character is a newline
+		if (c != 0 && (index < sizeof(command) - 3 || c == '\n' ||
+					   c == '\b')) { // if there is a character and index isnt out of bounds or character is a newline
 			if (c < 0x80 && c >= 0x20) { // if character is printable
-				text[0] = c; // this is to make sure kprint can print the character
-				text[1] = '\0';
-				kprint(text);
 				command[index++] = c; // add the character to the command string
+				kprint("\r> ");
+				kprint(command);
+
 			} else if (c == '\n') { // if character is a newline
 				kprint("\n"); // put a newline
 				command[index++] = ' '; // put a null terminator on the end of command
 				command[index++] = '\0';
+
+				// push the command to history
+				TRY
+					char *copy = kmalloc_s(kstrlen(command) + 1);
+
+					kmemcpy((address8) copy, (const_address8) command, index);
+
+					vec_cstr_push(&history, copy);
+					history_index = (int)(history.size - 1);
+				CATCH(e)
+					kprintf("%e", &e);
+					pauses(20);
+					POKE_PTR(e.msg);
+					kpanic();
+				END_TRY
 
 				dispatcher(command, index, help_message, programs, names, count);
 
@@ -190,6 +211,28 @@ void shell(program_t programs[], char *names[], size_t count)
 				kprint(command); // print command
 				kprint(" \b"); // idk why this, i dont care tho bc it works - new me: the character is still left
 							   // in the vga buffer so we need to overwrite it and move the cursor back
+			} else if (c == ARROW_UP) {
+				// we need to put into command the one command from history
+				if (history.size == 0)
+					continue;
+				if (history_index < 0)
+					history_index = 0;
+				if (history_index >= history.size)
+					continue;
+
+				char *last_command = vec_cstr_at(&history, history_index);
+
+				kmem_zero((address8) command, (address8) command + sizeof(command) - 1);
+
+				kmemcpy((address8) command, (const_address8) last_command, kstrlen(last_command));
+
+				index = (int) kstrlen(command);
+
+				kprint("\r                                                                               ");
+				kprint("\r> ");
+				kprint(command);
+
+				history_index--;
 			}
 		}
 

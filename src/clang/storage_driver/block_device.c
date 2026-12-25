@@ -99,7 +99,7 @@ int ata_write_sector(uint32_t address, const void *buffer)
 	outb(0x3F6, 0x02); // nIEN bit = bez interrupta sa diska
 
 	if (!buffer)
-		return -1; // null check
+		return 1; // null check
 
 	const uint16_t *buf = buffer;
 
@@ -115,6 +115,8 @@ int ata_write_sector(uint32_t address, const void *buffer)
 	outb(ATA_LBA_LOW, address & 0xFF);
 	outb(ATA_LBA_MID, address >> 8 & 0xFF);
 	outb(ATA_LBA_HIGH, address >> 16 & 0xFF);
+
+	outb(ATA_CMD, ATA_CMD_WRITE);
 
 	ata_delay();
 

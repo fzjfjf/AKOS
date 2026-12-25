@@ -20,10 +20,15 @@
 #define KEY_F12 0x58
 
 // Navigation
-#define KEY_UP 0x48
-#define KEY_DOWN 0x50
-#define KEY_LEFT 0x4B
-#define KEY_RIGHT 0x4D
+#define KEY_UP				0x48
+#define KEY_DOWN			0x50
+#define KEY_LEFT			0x4B
+#define KEY_RIGHT			0x4D
+#define KEY_UP_BREAK		0xC8
+#define KEY_DOWN_BREAK		0xD0
+#define KEY_LEFT_BREAK		0xCB
+#define KEY_RIGHT_BREAK		0xCD
+
 #define KEY_PGUP 0x49
 #define KEY_PGDN 0x51
 #define KEY_HOME 0x47

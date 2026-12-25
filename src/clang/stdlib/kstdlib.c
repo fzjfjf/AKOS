@@ -399,7 +399,7 @@ void kprint(char *s) // NOLINT
 
 			i++;
 			continue;
-		} else if (s[i] == 13) {
+		} else if (s[i] == '\r') {
 			vga_args.vga = (address8) (VGA_ADDRESS + vga_args.line_number * 160);
 			i++;
 		} else if (s[i] == '\b') {
@@ -421,8 +421,16 @@ void kprint(char *s) // NOLINT
 		// we need to check if the last character is on the 79th position. to do that we need to get the x position, /
 		// which we do by doing the formula to get linear position and subtracting number of characters times number /
 		// of rows
-		if (((int) (vga_args.vga - VGA_ADDRESS) / 2) - (vga_args.line_number) * 80 > 80) {
+		int column_num = ((int) (vga_args.vga - VGA_ADDRESS) / 2) - (vga_args.line_number) * 80;
+
+		if (column_num >= 80) {
 			vga_args.line_number++;
+		}
+
+		// check if we are at the end
+		if (column_num >= 80 &&
+			vga_args.line_number == 24) {
+			vga_args.line_number = 0;
 		}
 	}
 

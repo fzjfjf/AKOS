@@ -57,6 +57,18 @@ unsigned char decode_scancode(uint8_t scancode)
 {
 	char c;
 
+	if (keyb_state.extended) {
+		if (scancode == KEY_UP) return ARROW_UP;
+		if (scancode == KEY_DOWN) return ARROW_DOWN;
+		if (scancode == KEY_LEFT) return ARROW_LEFT;
+		if (scancode == KEY_RIGHT) return KEY_RIGHT;
+
+		if (scancode == KEY_UP_BREAK ||
+			scancode == KEY_DOWN_BREAK ||
+			scancode == KEY_LEFT_BREAK ||
+			scancode == KEY_RIGHT_BREAK) return '\0';
+	}
+
 	if (scancode == KEY_LSHIFT || scancode == KEY_RSHIFT) {
 		keyb_state.shift = true;
 		return '\0';
